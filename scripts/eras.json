@@ -1,0 +1,11 @@
+{
+  "before-3000-bce": "Before 3000 BCE",
+  "3000-1000-bce": "3000 to 1000 BCE",
+  "1000-1-bce": "1000 to 1 BCE",
+  "1-500-ce": "1 to 500 CE",
+  "500-1000-ce": "500 to 1000 CE",
+  "1000-1500-ce": "1000 to 1500 CE",
+  "1500-1800-ce": "1500 to 1800 CE",
+  "after-1800-ce": "After 1800 CE",
+  "undated": "Undated"
+}

@@ -6,10 +6,10 @@ short_description: "Plain-English one-liner shown under the title (e.g. 'Two hal
 claim: One-sentence statement of the finding
 claim_type: new discovery  # e.g. new discovery, new reading, correction, rediscovery, confirmation, null-result
 kind: unknown              # What the claim is, in your own words: sign-value, fragment-join, word-origin, re-dating...
-topic: texts               # What the claim is about: scripts | texts | languages | archaeology | objects | history
+topic: texts               # What the claim is about: scripts | texts | languages | objects | history
                            # (see scripts/topics.json)
-unesco:                    # 1-5 UNESCO Thesaurus terms, spelled as in scripts/unesco_terms.json
-  - Ancient scripts
+era:                       # When the text, object or event is from, not when you found it. List every range the claim
+  - undated                # covers, such as 1000-1-bce (see scripts/eras.json). Use undated on its own if nobody knows
 categories:                # How it was found. 1-3 values, main one first (see scripts/categories.json)
   - text-analysis
 status: candidate          # candidate | multi-source | expert-reviewed | source-confirmed | ground-confirmed
@@ -17,9 +17,9 @@ vouched_by: null           # Required for expert-reviewed, ground-confirmed and 
 # withdrawn: true          # Optional: set only if withdrawing a previously published entry
 
 # none:     the find is not about a place, or its object is already in a known collection: a decipherment, a word origin,
-#           a join between museum tablets, a corrected date. Not for the archaeology topic.
+#           a join between museum tablets, a corrected date.
 # withheld: no coordinates anywhere in the entry, its files, or its git history.
-#           Required for unrecorded sites and objects, burials, rock art, wrecks and hoards. Use it when unsure.
+#           Required for unrecorded objects, inscriptions in the field, and clues to an unrecorded site, burial, wreck or hoard. Use it when unsure.
 #           The full list is in section 0 of report-past-discovery.md.
 # public:   exact coordinates are published below. Only if an official or scholarly source already gives the exact spot
 location: withheld

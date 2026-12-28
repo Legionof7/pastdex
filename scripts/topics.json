@@ -11,10 +11,6 @@
     "label": "Languages",
     "description": "Word origins, lost languages, and how languages are related."
   },
-  "archaeology": {
-    "label": "Archaeology",
-    "description": "Settlements, tombs, earthworks, rock art, and wrecks."
-  },
   "objects": {
     "label": "Objects",
     "description": "Tools, art, coins, and what they are made of."

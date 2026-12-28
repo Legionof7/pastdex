@@ -1,13 +1,13 @@
 ---
 name: report-past-discovery
-description: Checklist for getting a finding about the human past ready to share or add to Pastdex. Covers ancient scripts and decipherments, inscriptions, tablets, papyri and manuscripts, joins between fragments, lost texts, word origins and language links, archaeological sites, objects and what they are made of, dates, and corrected historical records. Use this whenever someone wants to add, submit, announce or write up a discovery or candidate, or asks "is this real?" or "is this new?" about something found in a text, script, archive, museum collection, language data, old map, lidar or excavation record.
+description: Checklist for getting a finding about the human past ready to share or add to Pastdex. Covers ancient scripts and decipherments, inscriptions, tablets, papyri and manuscripts, joins between fragments, lost texts, word origins and language links, objects and what they are made of, dates, and corrected historical records. Use this whenever someone wants to add, submit, announce or write up a discovery or candidate, or asks "is this real?" or "is this new?" about something found in a text, script, archive, museum collection, language data, old map or excavation record.
 ---
 
 # Reporting a finding to Pastdex
 
 Work through the location and ownership questions first, then the five checks. Run the checks you can and record them in the write-up. When a check cannot be done, say so. Match the effort to the claim.
 
-Pastdex is for the human past: what people wrote, said, made, built and did. Landforms, fossils, wildlife and change to the land belong on [Earthdex](https://earthdex.org), and the sky belongs on [Skydex](https://skydex.org).
+Pastdex is for the human past: what people wrote, said, made and did. Archaeological sites, buildings, burials, rock art and wrecks belong on [Earthdex](https://earthdex.org/submit.txt), along with landforms, fossils and wildlife. The sky belongs on [Skydex](https://skydex.org).
 
 ## 0. Can this be published?
 
@@ -18,31 +18,27 @@ Decide this before you create a branch, commit a file or upload an image. A pull
 | `location:` | Use it when | Examples |
 |---|---|---|
 | `none` | The find is not about a place, or its object is already in a known collection | A decipherment, a word origin, a join between two museum tablets, a corrected date |
-| `withheld` | Someone could use the exact spot to loot, damage or disturb it, or to harm people. Also use it whenever you are not sure | A new earthwork, an unrecorded inscription in the field, a wreck, a burial |
-| `public` | An official or scholarly source already publishes the exact spot, and nothing new there needs protecting | A new date for a famous monument, a map of where published inscriptions were found |
+| `withheld` | Someone could use the exact spot to loot, damage or disturb it, or to harm people. Also use it whenever you are not sure | An unrecorded inscription still in the field, an object nobody has recorded, the likely spot of a lost town |
+| `public` | An official or scholarly source already publishes the exact spot, and nothing new there needs protecting | A new reading of an inscription on a famous monument, a map of where published inscriptions were found |
 
 You can ask a maintainer to make a withheld location public later, but you cannot take a published one back.
 
 **Always withhold:**
 
-- New or little-known archaeology: earthworks, buried walls, burials, rock art and inscriptions still in the field.
-- Graves and human remains of any age, including mass graves and battlefields.
-- Shipwrecks, aircraft wrecks and lost cargo.
+- Objects that nobody has recorded, and inscriptions and rock art still in the field.
+- Anything that points to an unrecorded site, wreck or grave, including mass graves and battlefields.
 - Hoards, treasure and anything else that could start illegal digging.
 - Sacred or ceremonial places, and caves.
 - Isolated communities, or anything that points to a private person.
 
 **Hard cases:**
 
+- **You found a new site, building, burial or wreck.** Submit it to [Earthdex](https://earthdex.org/submit.txt). What a text or object from it says can still go here, as long as neither entry points to the place.
 - **The object is in a museum, library or archive.** Use `none` and give the institution and its inventory number or shelfmark in `identifiers`. If the text mentions a tomb, temple or similar, say in `location_reason` that the object is in that collection.
 - **The object is in private hands, or nobody has recorded it before.** Use `withheld`, even if the claim is about its text. Read "Check where the object came from" below first.
 - **You worked out where a lost place was** from texts, maps or place names. Withhold it if the site has not been recorded, because you may be the first person to point looters to it. The reasoning can still be published if it does not give the spot away.
-- **You found something new at a known site.** Withhold it if the new part could be looted, such as an unexcavated tomb.
-- **The claim is about a well-known site,** such as a new date for it. It can be public if an official or scholarly source already publishes the exact spot. Name that source in `location_reason`. A forum post or a pin on a map does not count. If `kind` itself is a site, tomb or wreck, the checker always requires `withheld`, so describe the claim instead, such as `re-dating`.
-- **It might be natural or it might be archaeology.** Withhold it until an expert rules archaeology out.
+- **The claim is about a text or event at a well-known place,** such as an inscription on a famous temple. It can be public if an official or scholarly source already publishes the exact spot. Name that source in `location_reason`. A forum post or a pin on a map does not count. If `kind` itself is a site, tomb or wreck, the checker always requires `withheld`, so describe the claim instead, such as `new-reading`.
 - **One item in a group is sensitive.** Withhold the whole group, or submit that item separately.
-- **The find is a shipwreck.** Always withhold it, even in deep water. Leave out the depth, the distance from shore and the ship's name if they would lead someone there. A warship usually still belongs to its country and may be a war grave, so tell that country's navy or heritage agency too.
-- **It could explode or hurt someone,** such as old bombs or an open shaft. Tell the police or emergency services at once, and do not go near it.
 - **The site is already being looted or destroyed.** Report it at once, and still withhold it.
 
 ### Check where the object came from
@@ -65,7 +61,7 @@ Publishing an object can raise its price and make a looted or forged one look ge
 
 Pastdex never receives the real location and does not notify anyone. The finder has to report it, and this comes **before** the pull request:
 
-1. **Find who is responsible.** Look up the official body for that country and type of find, and take the contact details from its own website. This is usually the national or regional heritage agency, or the maritime agency for wrecks. If you cannot find one, use a relevant expert at a university or museum. Check whether local law sets a deadline or a form.
+1. **Find who is responsible.** Look up the official body for that country and type of find, and take the contact details from its own website. This is usually the national or regional heritage agency. If you cannot find one, use a relevant expert at a university or museum. Check whether local law sets a deadline or a form.
 2. **Write the report with the finder.** Include the exact location, the real images and measurements, how it was found, how sure you are, and the finder's contact details. Ask them to confirm that they received it, and whether they object to an entry without the location.
 3. **Let the finder send it.** If you are an AI agent, show them the report and the recipient, and do not send anything without their clear approval. The agency's own reporting form is fine, but never put the location in a public issue, comment or post.
 4. **Record it.** Put the organization and the date it was sent in `reported_to`, such as "National heritage agency, 2026-12-27". Never fill this in for a report that has not been sent.
@@ -131,8 +127,6 @@ The checker also scans `location: none` entries, and some citations look like co
 | Manuscripts and lost texts | The library's catalogue, published editions, Biblissima for digitized copies | The holding library, or the text's editor |
 | Undeciphered scripts and new readings | The standard corpus and sign list for that script, earlier proposals | A specialist in that script |
 | Word origins and language links | Etymological dictionaries, Glottolog, published comparative studies | A specialist in that language family, and the community that speaks it |
-| Archaeology | National heritage register, Pleiades for the ancient Mediterranean, excavation reports | National or regional heritage authority |
-| Wrecks | Hydrographic office, national wreck register | Maritime heritage authority |
 | Objects and coins | The museum's catalogue, Nomisma for coins, published type series | The museum that holds it |
 | Dates | Published radiocarbon databases, the site's excavation reports | The excavation team |
 | Historical events and records | Library and archive catalogues, scholarly editions, recent papers | The archive that holds the source |
@@ -158,7 +152,6 @@ If a find shows an immediate danger to people, contact the responsible authority
 - **Dates:** old wood, marine and freshwater effects, contamination, calibration plateaus, and samples that moved between layers.
 - **Material analysis:** corrosion, conservation treatments, recycled metal and small reference collections.
 - **Ancient DNA:** contamination, low coverage, and reading language or identity from genes. DNA does not show what language someone spoke.
-- **Lidar, satellite and air photos:** tile seams, flight-line stripes, shadows, and modern ditches, tracks, quarries and drainage. Shape alone is weak evidence. Nature makes circles, lines and rectangles. So do farmers.
 
 **If you are claiming a decipherment or a new reading**
 
@@ -233,11 +226,10 @@ Most proposed decipherments are wrong, including many by careful people. The met
   - `scripts`: how a writing system works, or what its signs stand for.
   - `texts`: what a particular inscription, tablet or manuscript says, where it belongs, or that it exists.
   - `languages`: words, and languages and how they are related.
-  - `archaeology`: a site, building, burial, rock art or wreck.
   - `objects`: a thing that people made, apart from any text on it.
   - `history`: events, dates, people, lost places and corrected records.
 - `kind` says exactly what the claim is, in your own words, such as `sign-value`, `fragment-join`, `word-origin` or `re-dating`.
-- `unesco` lists 1 to 5 terms from the UNESCO Thesaurus, spelled as in `scripts/unesco_terms.json`, such as `Ancient scripts`, `Deciphering`, `Epigraphy`, `Palaeography`, `Manuscripts`, `Etymology` or `Archaeological sites`. Choose the most specific ones that fit. Broader terms are added for you.
+- `era` is when the text, object, language or event is from, not when you found it. List every range in `scripts/eras.json` that the claim covers, such as `1000-1-bce`. Use `undated` on its own if nobody knows.
 - `categories` is how you found it: 1 to 3 methods from `scripts/categories.json`, main one first.
 - `short_description` is a plain-English line of up to 120 characters.
 - `claim` is 1 or 2 sentences for a specialist: what was found, the key number, and whether it is a candidate.
@@ -252,9 +244,9 @@ Most proposed decipherments are wrong, including many by careful people. The met
 | `figure` | A photo or drawing of a text or object, a sign chart, a family tree | `images.figure` | Not if withheld |
 | `before-after` | Two pictures of one thing, such as a page in normal light and in infrared | `images.before` and `images.after` | Not if withheld |
 | `data-plot` (or `graph`) | Sign counts, dates, measurements | `viewer_data.plot.series[*]` with a `label` and `points` as `[x, y]` or `[x, y, yerr]` | Yes, but coarse if withheld |
-| `sketch` | A withheld site | `sketch` with `shape`, `size_m`, `height_m` and `setting` | Withheld only |
+| `sketch` | A withheld place | `sketch` with `shape`, `size_m`, `height_m` and `setting` | Withheld only |
 | `earth-map` | Where published texts or objects were found | `viewer_data.earth_map` with `footprints` or `points` | No |
-| `satellite-cutout` | A site with a public location | `images.cutout`, or `coords` if public | Not if withheld |
+| `satellite-cutout` | A place with a public location | `images.cutout`, or `coords` if public | Not if withheld |
 
 Images are at most 150 KB each and other files at most 500 KB. This command makes a picture small enough and drops its EXIF data:
 

@@ -1,10 +1,5 @@
 {
-  "findings": {
-    "forest-ring-bank-2026": {
-      "at": "2026-12-28T17:02:12Z",
-      "sha": "7d2187e"
-    }
-  },
+  "findings": {},
   "followups": {},
   "followupAssets": {},
   "prs": {}

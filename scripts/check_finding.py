@@ -4,7 +4,7 @@ pastdex finding checker: file hygiene, location safety, viewer fields, duplicate
 
 Hard-fail checks (exit 1):
   1. Hygiene: rejects bulk binaries (>500 KB, GeoTIFF, LAS, NetCDF, etc.), leaked credentials and local paths.
-  2. Parse and structure: valid YAML frontmatter with `id`, `claim`, `kind`, `topic`, `unesco`,
+  2. Parse and structure: valid YAML frontmatter with `id`, `claim`, `kind`, `topic`, `era`,
      `categories` and `location`.
   3. Location safety: `location: public` needs coordinates. `location: withheld` must have none anywhere,
      and is required for kinds of find that get looted, poached or damaged. `location: none` is for finds
@@ -60,12 +60,7 @@ def load_list(name: str) -> dict[str, Any]:
 CATEGORIES: dict[str, str] = load_list("categories.json")
 TOPICS: dict[str, dict[str, str]] = load_list("topics.json")
 COUNTRIES: dict[str, str] = load_list("countries.json")
-UNESCO_TERMS: dict[str, list[Any]] = load_list("unesco_terms.json")["terms"]
-UNESCO_NAMES: set[str] = {row[0] for row in UNESCO_TERMS.values()}
-UNESCO_HINTS: dict[str, str] = {
-    **{alt.casefold(): row[0] for row in UNESCO_TERMS.values() for alt in (row[2] if len(row) > 2 else [])},
-    **{name.casefold(): name for name in UNESCO_NAMES},
-}
+ERAS: dict[str, str] = load_list("eras.json")
 
 FORBIDDEN_EXTS = {
     ".tif", ".tiff", ".jp2", ".img", ".ecw", ".sid", ".vrt", ".las", ".laz", ".e57", ".ply",
@@ -109,7 +104,6 @@ UA = {"User-Agent": "finding-checker/1.0"}
 FINDING_FILE_RE = re.compile(r"^findings/(?:(?:assets|code|followups)/)?([^/_][^/]*?)(?:\.md$|/)")
 COMMITMENT_RE = re.compile(r"^[0-9a-f]{64}$")
 VALID_LOCATIONS = {"public", "withheld", "none"}
-PLACELESS_TOPICS = {"scripts", "texts", "languages", "objects", "history"}
 LOCATION_ROWS = {
     "public": ("PUBLIC", "exact location is published"),
     "withheld": ("WITHHELD", "only a broad region is published"),
@@ -240,8 +234,6 @@ def check_not_sensitive(meta: dict[str, Any], location: str) -> list[str]:
     described = " ".join(str(meta.get(k) or "") for k in ("name", "short_description", "claim")).replace("_", " ")
     hit = guard.SENSITIVE_RE.search(described)
     reason = str(meta.get("location_reason") or "").strip()
-    if location == "public" and meta.get("topic") == "archaeology" and not reason:
-        return ["`topic: archaeology` needs `location: withheld`, or a `location_reason` saying why publishing this exact location is safe"]
     if hit and not reason:
         why = "publishing this exact location is safe" if location == "public" else "there is no place to protect"
         return [
@@ -296,8 +288,6 @@ def check_location(meta: dict[str, Any]) -> list[str]:
     errs += check_not_sensitive(meta, location)
     vdata = meta.get("viewer_data") if isinstance(meta.get("viewer_data"), dict) else {}
     if location == "none":
-        if meta.get("topic") not in PLACELESS_TOPICS:
-            errs.append(f"`location: none` is only for these topics: {', '.join(sorted(PLACELESS_TOPICS))}")
         if any(v is not None for v in coords.values()):
             errs.append("`coords` must be empty when `location: none`")
         if vdata.get("earth_map") or str(meta.get("viewer") or "") == "earth-map":
@@ -324,21 +314,15 @@ def check_topic(meta: dict[str, Any]) -> list[str]:
     return [f"`topic` must be one of: {', '.join(TOPICS)}"]
 
 
-def check_unesco(meta: dict[str, Any]) -> list[str]:
-    terms = meta.get("unesco")
-    if not isinstance(terms, list) or not 1 <= len(terms) <= 5:
-        return ["`unesco` must list 1 to 5 UNESCO Thesaurus terms from `scripts/unesco_terms.json`"]
-    errs: list[str] = []
-    for n, term in enumerate(terms, 1):
-        if isinstance(term, str) and term in UNESCO_NAMES:
-            continue
-        hint = UNESCO_HINTS.get(str(term).strip().casefold())
-        # The term itself is not repeated, in case it names a place that must stay private.
-        errs.append(f"`unesco` item {n} is not a thesaurus term. " + (f"Use `{hint}`" if hint else
-                    "Search https://vocabularies.unesco.org/thesaurus for the closest one"))
-    if len(set(map(str, terms))) != len(terms):
-        errs.append("`unesco` lists the same term twice")
-    return errs
+def check_era(meta: dict[str, Any]) -> list[str]:
+    eras = meta.get("era")
+    if not isinstance(eras, list) or not eras or not all(isinstance(e, str) and e in ERAS for e in eras):
+        return [f"`era` must list one or more of: {', '.join(ERAS)}"]
+    if len(set(eras)) != len(eras):
+        return ["`era` lists the same range twice"]
+    if "undated" in eras and len(eras) > 1:
+        return ["`era: undated` cannot be combined with a date range"]
+    return []
 
 
 def check_categories(meta: dict[str, Any]) -> list[str]:
@@ -827,7 +811,7 @@ def main() -> int:
             hard_errors.append(f"`{rel}`: `short_description` is {len(sdesc)} chars (keep <= 120 chars)")
 
         location_problems = check_location(meta)
-        for problem in (*location_problems, *check_topic(meta), *check_unesco(meta), *check_categories(meta), *check_status(meta), *check_observed_dates(meta)):
+        for problem in (*location_problems, *check_topic(meta), *check_era(meta), *check_categories(meta), *check_status(meta), *check_observed_dates(meta)):
             hard_errors.append(f"`{rel}`: {problem}")
         withheld = is_withheld(meta)
 

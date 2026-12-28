@@ -31,7 +31,7 @@ class CheckerTests(unittest.TestCase):
     def write(self, slug, body="", **fields):
         path = self.findings / f"{slug}.md"
         meta = dict(id=slug, kind="re-dating", discoverer="@demo", claim="Test", short_description="Test",
-                    categories=["lidar"], topic="history", unesco=["Ancient history"], location="public", coords=dict(lat_deg=LAT, lon_deg=LON))
+                    categories=["documents"], topic="history", era=["1-500-ce"], location="public", coords=dict(lat_deg=LAT, lon_deg=LON))
         meta.update(fields)
         path.write_text("---\n" + yaml.safe_dump(meta) + "---\n" + body)
         return path
@@ -187,44 +187,33 @@ class CheckerTests(unittest.TestCase):
         self.assertFails("must match the filename")
 
     def test_categories_and_status(self):
-        for fields in (dict(categories=[]), dict(categories=["psychic"]), dict(categories="lidar"),
+        for fields in (dict(categories=[]), dict(categories=["psychic"]), dict(categories="documents"),
                        dict(status="certain"), dict(status="expert-reviewed"), dict(observed_dates=["June"])):
             self.write("crater", **fields)
             self.assertEqual(self.check()[0], 1, fields)
-        self.write("crater", categories=["lidar", "radar"], status="expert-reviewed", vouched_by="A. Demo, epigrapher",
+        self.write("crater", categories=["documents", "handwriting"], status="expert-reviewed", vouched_by="A. Demo, epigrapher",
                    observed_dates=["2025-06-01"])
         self.assertPasses()
 
-    def test_topic_and_unesco_terms(self):
+    def test_topic_and_era(self):
         for fields, text in [
             (dict(topic=None), "`topic` must be"), (dict(topic="satellite"), "`topic` must be"),
-            (dict(topic=["history"]), "`topic` must be"), (dict(topic="geology"), "`topic` must be"),
-            (dict(unesco=None), "`unesco` must list"), (dict(unesco=[]), "`unesco` must list"),
-            (dict(unesco=["Epigraphy"] * 6), "`unesco` must list"), (dict(unesco=["Epigraphy", "Epigraphy"]), "twice"),
-            (dict(unesco=["ancient scripts"]), "Use `Ancient scripts`"), (dict(unesco=["Paleography"]), "Use `Palaeography`"),
-            (dict(unesco=["Shipwrecks"]), "closest one"),
+            (dict(topic=["history"]), "`topic` must be"), (dict(topic="archaeology"), "`topic` must be"),
+            (dict(era=None), "`era` must list"), (dict(era=[]), "`era` must list"), (dict(era="undated"), "`era` must list"),
+            (dict(era=["Bronze Age"]), "`era` must list"), (dict(era=[["1-500-ce"]]), "`era` must list"),
+            (dict(era=["1-500-ce", "1-500-ce"]), "twice"), (dict(era=["1-500-ce", "undated"]), "cannot be combined"),
         ]:
             self.write("crater", **fields)
             self.assertFails(text)
 
-    def test_thesaurus_is_complete(self):
-        self.assertGreater(len(checker.UNESCO_TERMS), 4000)
-        for row in checker.UNESCO_TERMS.values():
-            self.assertTrue(all(str(b) in checker.UNESCO_TERMS for b in row[1]), row)
-
-    def test_archaeology_is_withheld_unless_there_is_a_reason(self):
-        base = dict(kind="ring", topic="archaeology", unesco=["Archaeological sites"])
-        self.write("ring", **base)
-        self.assertFails("needs `location: withheld`")
-        self.write("ring", **base, location_reason="A protected site that is open to visitors")
+        self.write("crater", era=["1000-1-bce", "1-500-ce"])
         self.assertPasses()
 
     def test_location_none(self):
-        base = dict(kind="word-origin", topic="languages", unesco=["Etymology"], location="none", coords=None)
+        base = dict(kind="word-origin", topic="languages", location="none", coords=None)
         self.write("word", **base)
         self.assertPasses()
         for fields, text in [
-            (dict(topic="archaeology"), "only for these topics"),
             (dict(coords=dict(lat_deg=LAT, lon_deg=LON)), "`coords` must be empty"),
             (dict(viewer="earth-map", viewer_data=dict(earth_map=dict(points=[]))), "a map cannot be used"),
             (dict(kind="tomb"), "requires `location: withheld`"),
@@ -238,11 +227,8 @@ class CheckerTests(unittest.TestCase):
             self.assertEqual(self.check(online=True)[0], 0)
         get.assert_not_called()
 
-    def test_every_topic_but_archaeology_can_have_no_location(self):
-        self.assertEqual(set(checker.TOPICS) - checker.PLACELESS_TOPICS, {"archaeology"})
-
     def test_published_papers_are_looked_up_without_a_place(self):
-        base = dict(kind="fragment-join", topic="texts", unesco=["Epigraphy"], location="none", coords=None, identifiers=["Demo 1"])
+        base = dict(kind="fragment-join", topic="texts", location="none", coords=None, identifiers=["Demo 1"])
         reply = '{"meta": {"count": 1}, "results": [{"title": "Demo tablets", "publication_year": 1950}]}'
         path = self.write("join", **base)
         with patch.object(checker, "http_get_text", return_value=reply) as get:
@@ -253,7 +239,7 @@ class CheckerTests(unittest.TestCase):
         self.assertIn("Demo tablets (1950)", out)
 
     def test_nothing_is_looked_up_if_the_place_may_need_protecting(self):
-        base = dict(topic="texts", unesco=["Epigraphy"], location="none", coords=None, identifiers=["Demo 1"])
+        base = dict(topic="texts", location="none", coords=None, identifiers=["Demo 1"])
         for path in (self.withheld(identifiers=["Demo 1"]), self.write("tomb", **base, kind="tomb"),
                      self.write("leak", **base, kind="new-reading", body=f"\nFound at {LAT}, {LON}.\n")):
             with patch.object(checker, "http_get_text") as get:

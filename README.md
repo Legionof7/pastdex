@@ -2,7 +2,7 @@
 
 # pastdex
 
-An open, PR-first ledger for findings about the human past, such as readings of ancient scripts, joins between broken tablets, lost texts, word origins, archaeological sites and corrected historical records. It uses the same format as its sister projects, [Earthdex](https://github.com/WoshuaJolk/earthdex) for the Earth and [Skydex](https://github.com/macrogrants/skydex) for the sky, and it was split from Earthdex in December 2026.
+An open, PR-first ledger for findings about the human past, such as readings of ancient scripts, joins between broken tablets, lost texts, word origins and corrected historical records. It uses the same format as its sister projects, [Earthdex](https://github.com/WoshuaJolk/earthdex) for the Earth and its archaeological sites, and [Skydex](https://github.com/macrogrants/skydex) for the sky, and it was split from Earthdex in December 2026.
 
 Each finding is one Markdown file at `findings/<id>.md`, with optional images, code and follow-ups beside it.
 
@@ -10,11 +10,11 @@ Each finding is one Markdown file at `findings/<id>.md`, with optional images, c
 
 Every finding sets `location:` to one of three values.
 
-- **`none`**: the find is not about a place, or its object is already in a known collection. Examples are a decipherment, a word origin, a join between two museum tablets and a corrected date. Every topic except `archaeology` can use it.
+- **`none`**: the find is not about a place, or its object is already in a known collection. Examples are a decipherment, a word origin, a join between two museum tablets and a corrected date.
 - **`withheld`**: the entry gives only a country or broad region. The finder keeps the exact location and gives it to the heritage authority or a relevant expert. Pastdex never receives or stores it.
 - **`public`**: exact coordinates are part of the entry. Use it only if an official or scholarly source already publishes the exact spot.
 
-`withheld` is required for unrecorded sites and objects, burials, rock art, caves, wrecks and hoards. Use it whenever you are unsure.
+`withheld` is required for unrecorded objects, inscriptions still in the field, and anything that would lead someone to an unrecorded site, burial, wreck or hoard. Use it whenever you are unsure.
 
 Objects that are for sale, or that may have been looted, do not belong here. [report-past-discovery.md](report-past-discovery.md) says how to check where an object came from.
 
@@ -24,12 +24,12 @@ The checker looks for coordinates, grid references, map links, scene IDs and ima
 
 Withheld findings cannot carry pictures, data tables or precise charts, because these can be matched to open data even when cropped or blurred. [scripts/protect.py](scripts/protect.py) makes the safe versions: an illustration drawn by the site, a coarse chart, and a fingerprint of the files you keep private.
 
-## Topics, UNESCO terms and methods
+## Topics, eras and methods
 
 | Field | Says | Values |
 |---|---|---|
-| `topic:` | What the claim is about | One of the six in [scripts/topics.json](scripts/topics.json) |
-| `unesco:` | Official subject terms | 1 to 5 names from the [UNESCO Thesaurus](https://vocabularies.unesco.org/thesaurus), listed in [scripts/unesco_terms.json](scripts/unesco_terms.json) |
+| `topic:` | What the claim is about | One of the five in [scripts/topics.json](scripts/topics.json) |
+| `era:` | When the text, object or event is from | One or more of the date ranges in [scripts/eras.json](scripts/eras.json), or `undated` |
 | `categories:` | How it was found | 1 to 3 methods from [scripts/categories.json](scripts/categories.json), main one first |
 | `kind:` | Exactly what it is | Your own words |
 
@@ -40,17 +40,14 @@ The topics are:
 | `scripts` | Undeciphered writing, sign values, and how writing systems work. |
 | `texts` | Inscriptions, tablets, papyri, manuscripts, and lost works. |
 | `languages` | Word origins, lost languages, and how languages are related. |
-| `archaeology` | Settlements, tombs, earthworks, rock art, and wrecks. |
 | `objects` | Tools, art, coins, and what they are made of. |
 | `history` | Past events, dates, people, lost places, and corrected records. |
 
 Choose the topic by what the claim is about, not the evidence used:
 
 - How a writing system works is `scripts`. What one inscription or manuscript says is `texts`.
-- A site or wreck is `archaeology`. A thing that people made is `objects`, unless the claim is about the text on it.
-- Landforms, fossils, wildlife and change to the land belong on [Earthdex](https://earthdex.org).
-
-The thesaurus has no term for some things, such as shipwrecks. Use the closest one and put the exact type in `kind:`.
+- A thing that people made is `objects`, unless the claim is about the text on it.
+- Archaeological sites, buildings, burials, rock art and wrecks belong on [Earthdex](https://earthdex.org), along with landforms, fossils and wildlife.
 
 ## Adding a finding
 
@@ -80,6 +77,5 @@ For public locations, the second command sends the coordinates to Wikidata, Wiki
 
 - **Findings, follow-ups, data tables and figures:** [CC BY 4.0](LICENSE-CONTENT)
 - **Scripts, analysis code and tooling:** [MIT License](LICENSE-CODE)
-- **`scripts/unesco_terms.json`:** from the [UNESCO Thesaurus](https://vocabularies.unesco.org/thesaurus) by UNESCO, [CC BY-SA 3.0 IGO](https://creativecommons.org/licenses/by-sa/3.0/igo/). We kept the English labels and broader terms and converted them to JSON.
 
 By submitting a pull request, you agree to license your content under CC BY 4.0 and your code under the MIT License, and you keep the copyright to your work.

@@ -13,14 +13,5 @@
   "astronomical-dating": "Astronomical dating",
   "material-analysis": "Material analysis",
   "dna": "DNA analysis",
-  "field-observation": "Field observation",
-  "lidar": "Lidar",
-  "satellite-imagery": "Satellite imagery",
-  "multispectral": "Multispectral and hyperspectral",
-  "radar": "Radar",
-  "thermal": "Thermal",
-  "aerial-photography": "Aerial and drone photography",
-  "elevation-models": "Elevation models",
-  "sonar": "Sonar and bathymetry",
-  "geophysics": "Ground-penetrating radar, magnetics and gravity"
+  "field-observation": "Field observation"
 }
