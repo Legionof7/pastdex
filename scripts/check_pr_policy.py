@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-earthdex PR policy enforcer (always executed from the trusted base branch in CI).
+pastdex PR policy enforcer (always executed from the trusted base branch in CI).
 
 Enforces:
   1. No silent deletion of existing findings/*.md (set `withdrawn: true` instead).
@@ -169,7 +169,7 @@ def count_author_merged_prs(repo: str, pr_author: str, headers: dict[str, str]) 
 def check_open_pr_rate_limit(repo: str, pr_author: str, max_open: int) -> str | None:
     token = os.environ.get("GITHUB_TOKEN", "").strip()
     headers = {
-        "User-Agent": "earthdex-pr-policy/1.0",
+        "User-Agent": "pastdex-pr-policy/1.0",
         "Accept": "application/vnd.github+json",
     }
     if token:
@@ -246,13 +246,13 @@ def removed_references(cwd: str, removed: set[str]) -> list[str]:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Enforce earthdex PR ownership and rate-limit policy.")
+    ap = argparse.ArgumentParser(description="Enforce pastdex PR ownership and rate-limit policy.")
     ap.add_argument("--base-ref", default="origin/main")
     ap.add_argument("--pr-author", required=True)
     ap.add_argument("--author-association", default="NONE")
-    ap.add_argument("--repo", default="WoshuaJolk/earthdex")
+    ap.add_argument("--repo", default="WoshuaJolk/pastdex")
     ap.add_argument("--max-open-prs", type=int, default=10)
-    ap.add_argument("--cwd", default=os.environ.get("EARTHDEX_REPO_ROOT") or os.getcwd())
+    ap.add_argument("--cwd", default=os.environ.get("PASTDEX_REPO_ROOT") or os.getcwd())
     args = ap.parse_args()
 
     author_lc = args.pr_author.strip().lower()

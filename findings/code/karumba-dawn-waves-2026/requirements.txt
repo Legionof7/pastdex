@@ -1,6 +1,0 @@
-numpy
-pandas
-h5py
-matplotlib
-pillow
-certifi

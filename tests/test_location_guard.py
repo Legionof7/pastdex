@@ -34,6 +34,15 @@ class GuardTests(unittest.TestCase):
         self.assertTrue(guard.scan_text(text, place=True))
         self.assertEqual(guard.scan_text(text, prose=True), [])
 
+    def test_citations_are_not_locations(self):
+        for text in ("K 3375+82", "BM 45690+45691", "Vat. lat. 3225", "Paris, BnF, lat. 8878, fol. 12r", "Iliad 2.484 and 2.493",
+                     "P.Oxy. LXXXVII 5575", "4Q246", "T-S 13J 22.17", "VAT 4956", "KTU 1.2 IV 7-10", "2450 +/- 30 BP"):
+            self.assertEqual(guard.scan_text(text, prose=True), [], text)
+
+    def test_joined_tablet_numbers_are_still_blocked_for_withheld_places(self):
+        self.assertTrue(guard.scan_text("K 3375+82", place=True))
+        self.assertTrue(guard.scan_text("7P52QQW8+7X"))
+
 
 if __name__ == "__main__":
     unittest.main()

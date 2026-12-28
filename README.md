@@ -1,8 +1,8 @@
-<img src="assets/earthdex.svg" alt="Earthdex logo" width="80" height="80">
+<img src="assets/pastdex.svg" alt="Pastdex logo" width="80" height="80">
 
-# earthdex
+# pastdex
 
-An open, PR-first ledger for findings about the Earth and the people who have lived on it, such as impact craters, landslides, gas plumes, archaeological sites, deciphered scripts and corrected historical records. It uses the same format as [skydex](https://github.com/macrogrants/skydex), adapted for the Earth.
+An open, PR-first ledger for findings about the human past, such as readings of ancient scripts, joins between broken tablets, lost texts, word origins, archaeological sites and corrected historical records. It uses the same format as its sister projects, [Earthdex](https://github.com/WoshuaJolk/earthdex) for the Earth and [Skydex](https://github.com/macrogrants/skydex) for the sky, and it was split from Earthdex in December 2026.
 
 Each finding is one Markdown file at `findings/<id>.md`, with optional images, code and follow-ups beside it.
 
@@ -10,11 +10,13 @@ Each finding is one Markdown file at `findings/<id>.md`, with optional images, c
 
 Every finding sets `location:` to one of three values.
 
-- **`public`**: exact coordinates are part of the entry, so others can check the claim.
-- **`withheld`**: the entry gives only a country or broad region. The finder keeps the exact location and gives it to the heritage authority or a relevant expert. Earthdex never receives or stores it.
-- **`none`**: the find is not about a place, such as a word origin or a decipherment. Only `linguistics` and `history` entries can use it. A newly found object or site is `withheld`, even if the claim is about its text.
+- **`none`**: the find is not about a place, or its object is already in a known collection. Examples are a decipherment, a word origin, a join between two museum tablets and a corrected date. Every topic except `archaeology` can use it.
+- **`withheld`**: the entry gives only a country or broad region. The finder keeps the exact location and gives it to the heritage authority or a relevant expert. Pastdex never receives or stores it.
+- **`public`**: exact coordinates are part of the entry. Use it only if an official or scholarly source already publishes the exact spot.
 
-`withheld` is required for archaeology, fossils, caves, wrecks, meteorites and rare species. Use it whenever you are unsure.
+`withheld` is required for unrecorded sites and objects, burials, rock art, caves, wrecks and hoards. Use it whenever you are unsure.
+
+Objects that are for sale, or that may have been looted, do not belong here. [report-past-discovery.md](report-past-discovery.md) says how to check where an object came from.
 
 **Everything in a pull request is public straight away, including its earlier commits.** Remove coordinates before you commit, not after. If you push one by mistake, tell a maintainer, because deleting it in a later commit leaves it in the history.
 
@@ -26,7 +28,7 @@ Withheld findings cannot carry pictures, data tables or precise charts, because 
 
 | Field | Says | Values |
 |---|---|---|
-| `topic:` | What the claim is about | One of the eight in [scripts/topics.json](scripts/topics.json) |
+| `topic:` | What the claim is about | One of the six in [scripts/topics.json](scripts/topics.json) |
 | `unesco:` | Official subject terms | 1 to 5 names from the [UNESCO Thesaurus](https://vocabularies.unesco.org/thesaurus), listed in [scripts/unesco_terms.json](scripts/unesco_terms.json) |
 | `categories:` | How it was found | 1 to 3 methods from [scripts/categories.json](scripts/categories.json), main one first |
 | `kind:` | Exactly what it is | Your own words |
@@ -35,25 +37,24 @@ The topics are:
 
 | Topic | Covers |
 |---|---|
-| `geology` | Landslides, craters, volcanoes, faults, and the sea floor. |
-| `hydrology` | Rivers, lakes, floods, glaciers, and oceans. |
-| `atmosphere` | Weather, dust, natural gases, and climate. |
-| `biology` | Species, ecosystems, and fossils. |
-| `environment` | Change caused by people, such as pollution, leaks, mining, and deforestation. |
-| `archaeology` | Settlements, tombs, earthworks, and rock art. |
-| `linguistics` | Scripts, decipherments, inscriptions, and the history of words and languages. |
-| `history` | Wrecks, lost places, past events, and corrected records. |
+| `scripts` | Undeciphered writing, sign values, and how writing systems work. |
+| `texts` | Inscriptions, tablets, papyri, manuscripts, and lost works. |
+| `languages` | Word origins, lost languages, and how languages are related. |
+| `archaeology` | Settlements, tombs, earthworks, rock art, and wrecks. |
+| `objects` | Tools, art, coins, and what they are made of. |
+| `history` | Past events, dates, people, lost places, and corrected records. |
 
 Choose the topic by what the claim is about, not the evidence used:
 
-- Change caused by people is `environment`.
-- A site is `archaeology`. What a text says or means is `linguistics`. Other finds about the human past are `history`.
+- How a writing system works is `scripts`. What one inscription or manuscript says is `texts`.
+- A site or wreck is `archaeology`. A thing that people made is `objects`, unless the claim is about the text on it.
+- Landforms, fossils, wildlife and change to the land belong on [Earthdex](https://earthdex.org).
 
-The thesaurus has no term for some things, such as impact craters and shipwrecks. Use the closest one and put the exact type in `kind:`.
+The thesaurus has no term for some things, such as shipwrecks. Use the closest one and put the exact type in `kind:`.
 
 ## Adding a finding
 
-1. Read [report-earth-discovery.md](report-earth-discovery.md).
+1. Read [report-past-discovery.md](report-past-discovery.md).
 2. Turn on the pre-commit check, once per clone:
    ```bash
    python3 -m pip install pyyaml certifi
@@ -63,14 +64,14 @@ The thesaurus has no term for some things, such as impact craters and shipwrecks
 4. Run the checker, then open a pull request:
    ```bash
    python3 scripts/check_finding.py --offline findings/<your-id>.md   # file, location and duplicate checks
-   python3 scripts/check_finding.py findings/<your-id>.md             # also looks up public coordinates
+   python3 scripts/check_finding.py findings/<your-id>.md             # also looks for known places and published papers
    ```
 
-For public locations, the second command sends the coordinates to Wikidata, Wikipedia, OpenStreetMap and the Smithsonian volcano database, and any `identifiers` to OpenAlex. Nothing about a finding without a public location is sent anywhere.
+For public locations, the second command sends the coordinates to Wikidata, Wikipedia and OpenStreetMap. For public finds and finds that are not about a place, it sends the first two `identifiers` to OpenAlex to look for published papers. Nothing about a withheld finding is sent anywhere.
 
 ## Maintainer setup
 
-- Repository variable `EARTHDEX_SITE_URL` and secret `EARTHDEX_REVALIDATE_SECRET` turn on preview links and site refreshes. Both are optional.
+- Repository variable `PASTDEX_SITE_URL` and secret `PASTDEX_REVALIDATE_SECRET` turn on preview links and site refreshes. Both are optional.
 - The auto-merge workflow merges passing PRs, including from first-time contributors and for withheld locations. The checker blocks coordinates in withheld findings.
 - GitHub holds workflows from people who are new to GitHub. The `check-unchecked-prs` workflow checks those PRs from `main`, so they need no approval. Accounts under 7 days old can auto-merge 3 new findings a day.
 - Run the tests with `python3 -m unittest discover tests` (Python 3.11 or later).

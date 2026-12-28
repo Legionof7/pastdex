@@ -30,8 +30,8 @@ class CheckerTests(unittest.TestCase):
 
     def write(self, slug, body="", **fields):
         path = self.findings / f"{slug}.md"
-        meta = dict(id=slug, kind="impact-crater", discoverer="@demo", claim="Test", short_description="Test",
-                    categories=["lidar"], topic="geology", unesco=["Geology"], location="public", coords=dict(lat_deg=LAT, lon_deg=LON))
+        meta = dict(id=slug, kind="re-dating", discoverer="@demo", claim="Test", short_description="Test",
+                    categories=["lidar"], topic="history", unesco=["Ancient history"], location="public", coords=dict(lat_deg=LAT, lon_deg=LON))
         meta.update(fields)
         path.write_text("---\n" + yaml.safe_dump(meta) + "---\n" + body)
         return path
@@ -80,7 +80,7 @@ class CheckerTests(unittest.TestCase):
         self.assertFails("`location` must be")
 
     def test_sensitive_finds_cannot_be_public(self):
-        for kind in ("archaeological-site", "fossil_site", "shipwreck", "cave-system", "rare-species"):
+        for kind in ("archaeological-site", "fossil_site", "shipwreck", "cave-system", "coin-hoard", "battlefield", "lost-town"):
             self.write("find", kind=kind)
             self.assertFails("requires `location: withheld`")
         self.write("find", claim="A Roman villa and burials beside the crater")
@@ -172,7 +172,7 @@ class CheckerTests(unittest.TestCase):
         with patch.object(checker, "http_get_text", side_effect=TimeoutError("slow")):
             result, out = self.check(path, online=True)
         self.assertEqual(result, 0)
-        self.assertEqual(out.count("UNAVAILABLE"), 5)
+        self.assertEqual(out.count("UNAVAILABLE"), 4)
 
     def test_duplicates(self):
         self.write("one", identifiers=["Demo 1"])
@@ -191,18 +191,18 @@ class CheckerTests(unittest.TestCase):
                        dict(status="certain"), dict(status="expert-reviewed"), dict(observed_dates=["June"])):
             self.write("crater", **fields)
             self.assertEqual(self.check()[0], 1, fields)
-        self.write("crater", categories=["lidar", "radar"], status="expert-reviewed", vouched_by="A. Demo, geologist",
+        self.write("crater", categories=["lidar", "radar"], status="expert-reviewed", vouched_by="A. Demo, epigrapher",
                    observed_dates=["2025-06-01"])
         self.assertPasses()
 
     def test_topic_and_unesco_terms(self):
         for fields, text in [
             (dict(topic=None), "`topic` must be"), (dict(topic="satellite"), "`topic` must be"),
-            (dict(topic=["geology"]), "`topic` must be"),
+            (dict(topic=["history"]), "`topic` must be"), (dict(topic="geology"), "`topic` must be"),
             (dict(unesco=None), "`unesco` must list"), (dict(unesco=[]), "`unesco` must list"),
-            (dict(unesco=["Geology"] * 6), "`unesco` must list"), (dict(unesco=["Geology", "Geology"]), "twice"),
-            (dict(unesco=["landslides"]), "Use `Landslides`"), (dict(unesco=["Paleography"]), "Use `Palaeography`"),
-            (dict(unesco=["Impact craters"]), "closest one"),
+            (dict(unesco=["Epigraphy"] * 6), "`unesco` must list"), (dict(unesco=["Epigraphy", "Epigraphy"]), "twice"),
+            (dict(unesco=["ancient scripts"]), "Use `Ancient scripts`"), (dict(unesco=["Paleography"]), "Use `Palaeography`"),
+            (dict(unesco=["Shipwrecks"]), "closest one"),
         ]:
             self.write("crater", **fields)
             self.assertFails(text)
@@ -220,11 +220,11 @@ class CheckerTests(unittest.TestCase):
         self.assertPasses()
 
     def test_location_none(self):
-        base = dict(kind="word-origin", topic="linguistics", unesco=["Etymology"], location="none", coords=None)
+        base = dict(kind="word-origin", topic="languages", unesco=["Etymology"], location="none", coords=None)
         self.write("word", **base)
         self.assertPasses()
         for fields, text in [
-            (dict(topic="geology"), "only for these topics"),
+            (dict(topic="archaeology"), "only for these topics"),
             (dict(coords=dict(lat_deg=LAT, lon_deg=LON)), "`coords` must be empty"),
             (dict(viewer="earth-map", viewer_data=dict(earth_map=dict(points=[]))), "a map cannot be used"),
             (dict(kind="tomb"), "requires `location: withheld`"),
@@ -237,6 +237,28 @@ class CheckerTests(unittest.TestCase):
         with patch.object(checker, "http_get_text") as get:
             self.assertEqual(self.check(online=True)[0], 0)
         get.assert_not_called()
+
+    def test_every_topic_but_archaeology_can_have_no_location(self):
+        self.assertEqual(set(checker.TOPICS) - checker.PLACELESS_TOPICS, {"archaeology"})
+
+    def test_published_papers_are_looked_up_without_a_place(self):
+        base = dict(kind="fragment-join", topic="texts", unesco=["Epigraphy"], location="none", coords=None, identifiers=["Demo 1"])
+        reply = '{"meta": {"count": 1}, "results": [{"title": "Demo tablets", "publication_year": 1950}]}'
+        path = self.write("join", **base)
+        with patch.object(checker, "http_get_text", return_value=reply) as get:
+            result, out = self.check(path, online=True)
+        self.assertEqual(result, 0, out)
+        self.assertEqual(get.call_count, 1)
+        self.assertTrue(get.call_args.args[0].startswith("https://api.openalex.org/"))
+        self.assertIn("Demo tablets (1950)", out)
+
+    def test_nothing_is_looked_up_if_the_place_may_need_protecting(self):
+        base = dict(topic="texts", unesco=["Epigraphy"], location="none", coords=None, identifiers=["Demo 1"])
+        for path in (self.withheld(identifiers=["Demo 1"]), self.write("tomb", **base, kind="tomb"),
+                     self.write("leak", **base, kind="new-reading", body=f"\nFound at {LAT}, {LON}.\n")):
+            with patch.object(checker, "http_get_text") as get:
+                self.check(path, online=True)
+            get.assert_not_called()
 
     def test_plot_rows(self):
         for points, expected in [([[1, 2], [2, 3, 0.4]], 0), (["nonsense"], 1), ([[1, float("nan")]], 1)]:

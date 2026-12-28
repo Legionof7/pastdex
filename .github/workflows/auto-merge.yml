@@ -48,8 +48,8 @@ jobs:
         id: merge
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REVALIDATE_SECRET: ${{ secrets.EARTHDEX_REVALIDATE_SECRET }}
-          SITE_URL: ${{ vars.EARTHDEX_SITE_URL }}
+          REVALIDATE_SECRET: ${{ secrets.PASTDEX_REVALIDATE_SECRET }}
+          SITE_URL: ${{ vars.PASTDEX_SITE_URL }}
           REPO_FULL: ${{ github.repository }}
           PYTHONSAFEPATH: "1"
         run: |
@@ -76,8 +76,8 @@ jobs:
       - name: Update immutable git timestamps index & refresh the site
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REVALIDATE_SECRET: ${{ secrets.EARTHDEX_REVALIDATE_SECRET }}
-          SITE_URL: ${{ vars.EARTHDEX_SITE_URL }}
+          REVALIDATE_SECRET: ${{ secrets.PASTDEX_REVALIDATE_SECRET }}
+          SITE_URL: ${{ vars.PASTDEX_SITE_URL }}
           SLUGS_JSON: ${{ needs.auto-merge.outputs.slugs_json }}
           AUTHORS_JSON: ${{ needs.auto-merge.outputs.authors_json }}
         run: |

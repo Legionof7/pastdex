@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Trusted auto-merge runner for earthdex (executed strictly from `main`
+Trusted auto-merge runner for pastdex (executed strictly from `main`
 via `workflow_run` after `check-finding` passes; never checks out or executes PR code).
 
 Guardrails before squash-merging:
@@ -63,7 +63,7 @@ MAX_MERGES_PER_24H_NEW = 10
 BATCH_NUDGE_THRESHOLD_24H = 10
 MAX_MERGES_PER_24H_CIRCUIT_BREAKER = 50
 # Posted by check_unchecked_prs.py for PRs whose own workflow run GitHub is holding.
-CHECK_STATUS_CONTEXT = "earthdex/check-finding"
+CHECK_STATUS_CONTEXT = "pastdex/check-finding"
 TRUSTED_STATUS_CREATOR = "github-actions[bot]"
 MERGE_RETRY_DELAYS = (1.0, 2.0, 4.0, 7.0, 12.0)
 TRANSIENT_405_PHRASES = (
@@ -102,7 +102,7 @@ def gh_json(
     headers = {
         "Authorization": f"Bearer {token}",
         "Accept": "application/vnd.github+json",
-        "User-Agent": "earthdex-auto-merge/1.0",
+        "User-Agent": "pastdex-auto-merge/1.0",
         "X-GitHub-Api-Version": "2022-11-28",
     }
     if data is not None:
@@ -235,7 +235,7 @@ def revalidate_site(
     sha: str | None = None,
 ) -> None:
     if not secret or not SITE_URL:
-        note("- Site refresh skipped (`EARTHDEX_SITE_URL` or `EARTHDEX_REVALIDATE_SECRET` not set).")
+        note("- Site refresh skipped (`PASTDEX_SITE_URL` or `PASTDEX_REVALIDATE_SECRET` not set).")
         return
     payload: dict[str, Any] = {}
     if slugs:
@@ -250,7 +250,7 @@ def revalidate_site(
         headers={
             "Authorization": f"Bearer {secret}",
             "Content-Type": "application/json",
-            "User-Agent": "earthdex-auto-merge/1.0",
+            "User-Agent": "pastdex-auto-merge/1.0",
         },
         method="POST",
     )
@@ -773,7 +773,7 @@ def sweep_open_passing_prs(
 
 def main() -> int:
     token = os.environ.get("GITHUB_TOKEN", "").strip()
-    repo = os.environ.get("REPO_FULL", "WoshuaJolk/earthdex").strip()
+    repo = os.environ.get("REPO_FULL", "WoshuaJolk/pastdex").strip()
     revalidate_secret = os.environ.get("REVALIDATE_SECRET", "").strip()
 
     if not token:

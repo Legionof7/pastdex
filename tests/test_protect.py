@@ -33,7 +33,7 @@ class ProtectTests(unittest.TestCase):
             self.assertEqual(guard.check_sketch(yaml.safe_load(out[out.index("sketch:"):])["sketch"]), [])
 
     def test_the_submission_guide_lists_every_choice(self):
-        guide = (Path(__file__).resolve().parents[1] / "report-earth-discovery.md").read_text()
+        guide = (Path(__file__).resolve().parents[1] / "report-past-discovery.md").read_text()
         for line, names in (("  - Shapes: ", "shapes"), ("  - Settings: ", "settings")):
             text = guide.split(line)[1].split("\n")[0]
             for name in guard.SKETCH[names]:

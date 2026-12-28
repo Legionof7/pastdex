@@ -5,7 +5,7 @@ Rebuild scripts/unesco_terms.json, the English part of the UNESCO Thesaurus.
   curl -o thesaurus.ttl https://vocabularies.unesco.org/exports/thesaurus/latest/unesco-thesaurus.ttl
   python3 scripts/build_unesco_terms.py thesaurus.ttl
 
-Then copy the new file to lib/unescoTerms.json in earthdex-web. The thesaurus is (c) UNESCO, CC BY-SA 3.0 IGO.
+Then copy the new file to lib/unescoTerms.json in pastdex-web. The thesaurus is (c) UNESCO, CC BY-SA 3.0 IGO.
 """
 from __future__ import annotations
 

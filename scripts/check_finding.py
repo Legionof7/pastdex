@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
 """
-earthdex finding checker: file hygiene, location safety, viewer fields, duplicates and known-feature lookups.
+pastdex finding checker: file hygiene, location safety, viewer fields, duplicates and known-feature lookups.
 
 Hard-fail checks (exit 1):
   1. Hygiene: rejects bulk binaries (>500 KB, GeoTIFF, LAS, NetCDF, etc.), leaked credentials and local paths.
   2. Parse and structure: valid YAML frontmatter with `id`, `claim`, `kind`, `topic`, `unesco`,
      `categories` and `location`.
   3. Location safety: `location: public` needs coordinates. `location: withheld` must have none anywhere,
-     and is required for kinds of find that get looted, poached or damaged. `location: none` is only for
-     language and history finds that are not about a place, and is scanned in the same way.
+     and is required for kinds of find that get looted, poached or damaged. `location: none` is for finds
+     that are not about a place, or whose object is in a known collection, and is scanned in the same way.
 
 Advisory checks (CLEAR / MATCH_FOUND / UNAVAILABLE / SKIPPED, and a remote outage never fails CI):
   4. Duplicates: shared identifiers, or public coordinates within 1 km of an existing entry.
-  5. Known features near public coordinates: Wikidata, Wikipedia, OpenStreetMap, Smithsonian volcanoes, OpenAlex.
+  5. Known places near public coordinates: Wikidata, Wikipedia and OpenStreetMap. Published work that names the
+     `identifiers`: OpenAlex, for public finds and finds that are not about a place.
      Nothing about a withheld finding is sent to any outside service.
 """
 from __future__ import annotations
@@ -48,7 +49,7 @@ except ImportError:
 
 import location_guard as guard
 
-REPO_ROOT = pathlib.Path(os.environ.get("EARTHDEX_REPO_ROOT") or pathlib.Path(__file__).resolve().parent.parent).resolve()
+REPO_ROOT = pathlib.Path(os.environ.get("PASTDEX_REPO_ROOT") or pathlib.Path(__file__).resolve().parent.parent).resolve()
 FINDINGS_DIR = REPO_ROOT / "findings"
 
 
@@ -108,11 +109,11 @@ UA = {"User-Agent": "finding-checker/1.0"}
 FINDING_FILE_RE = re.compile(r"^findings/(?:(?:assets|code|followups)/)?([^/_][^/]*?)(?:\.md$|/)")
 COMMITMENT_RE = re.compile(r"^[0-9a-f]{64}$")
 VALID_LOCATIONS = {"public", "withheld", "none"}
-PLACELESS_TOPICS = {"linguistics", "history"}
+PLACELESS_TOPICS = {"scripts", "texts", "languages", "objects", "history"}
 LOCATION_ROWS = {
     "public": ("PUBLIC", "exact location is published"),
     "withheld": ("WITHHELD", "only a broad region is published"),
-    "none": ("NOT APPLICABLE", "the find is not about a place"),
+    "none": ("NOT APPLICABLE", "the find is not about a place, or its object is in a known collection"),
 }
 VOUCHED_STATUSES = {"expert-reviewed", "ground-confirmed", "source-confirmed"}
 VALID_STATUSES = {"candidate", "multi-source", *VOUCHED_STATUSES, "withdrawn"}
@@ -462,8 +463,8 @@ def check_wikipedia(lat: float, lon: float, radius_m: float = 2000.0) -> tuple[s
 def check_openstreetmap(lat: float, lon: float, radius_m: float = 1000.0) -> tuple[str, str]:
     around = f"(around:{radius_m:.0f},{lat:.6f},{lon:.6f})"
     query = (
-        f'[out:json][timeout:20];(nwr{around}["natural"]["name"];nwr{around}["geological"];'
-        f'nwr{around}["landuse"~"quarry|landfill"];nwr{around}["man_made"]["name"];);out center tags 50;'
+        f'[out:json][timeout:20];(nwr{around}["historic"];nwr{around}["heritage"];'
+        f'nwr{around}["landuse"~"quarry|landfill"];);out center tags 50;'
     )
     url = "https://overpass-api.de/api/interpreter?" + urllib.parse.urlencode({"data": query})
     data = json.loads(http_get_text(url, 25))
@@ -472,28 +473,10 @@ def check_openstreetmap(lat: float, lon: float, radius_m: float = 1000.0) -> tup
     hits = []
     for el in data["elements"]:
         tags, pos = el.get("tags") or {}, el.get("center") or el
-        what = tags.get("natural") or tags.get("geological") or tags.get("landuse") or tags.get("man_made") or "feature"
+        what = tags.get("historic") or tags.get("landuse") or "heritage"
         if "lat" in pos:
             hits.append((distance_m(lat, lon, pos["lat"], pos["lon"]), _clean(f"{tags.get('name') or 'unnamed'} ({what})")))
-    return _format_hits(hits, "mapped natural features, quarries or landfills", radius_m)
-
-
-def check_volcanoes(lat: float, lon: float, radius_m: float = 20000.0) -> tuple[str, str]:
-    dlat = radius_m / 111320.0
-    dlon = min(180.0, dlat / max(0.01, math.cos(math.radians(lat))))
-    cql = (f"Latitude BETWEEN {lat - dlat:.4f} AND {lat + dlat:.4f} "
-           f"AND Longitude BETWEEN {lon - dlon:.4f} AND {lon + dlon:.4f}")
-    url = "https://webservices.volcano.si.edu/geoserver/GVP-VOTW/ows?" + urllib.parse.urlencode({
-        "service": "WFS", "version": "2.0.0", "request": "GetFeature", "outputFormat": "application/json",
-        "typeName": "GVP-VOTW:Smithsonian_VOTW_Holocene_Volcanoes", "CQL_FILTER": cql,
-    })
-    hits = []
-    for feat in json.loads(http_get_text(url, 25))["features"]:
-        pr = feat["properties"]
-        d = distance_m(lat, lon, float(pr["Latitude"]), float(pr["Longitude"]))
-        if d <= radius_m:
-            hits.append((d, _clean(pr["Volcano_Name"])))
-    return _format_hits(hits, "Holocene volcanoes", radius_m)
+    return _format_hits(hits, "mapped historic places, quarries or landfills", radius_m)
 
 
 def check_literature_openalex(names: list[str]) -> tuple[str, str]:
@@ -512,15 +495,17 @@ def check_literature_openalex(names: list[str]) -> tuple[str, str]:
     return ("MATCH_FOUND", " / ".join(hits)) if hits else ("CLEAR", "0 indexed works for the listed identifiers")
 
 
-def run_external_checks(lat: float, lon: float, meta: dict[str, Any]) -> list[tuple[str, str, str]]:
+def run_external_checks(lat: float | None, lon: float | None, meta: dict[str, Any]) -> list[tuple[str, str, str]]:
+    """Without a position, only the `identifiers` are looked up. Never call this for a withheld finding."""
     names = sorted(extract_identifiers(meta))
-    tasks = [
-        ("Wikidata", lambda: check_wikidata(lat, lon)),
-        ("Wikipedia", lambda: check_wikipedia(lat, lon)),
-        ("OpenStreetMap", lambda: check_openstreetmap(lat, lon)),
-        ("Smithsonian volcanoes", lambda: check_volcanoes(lat, lon)),
-        ("Literature (OpenAlex)", lambda: check_literature_openalex(names)),
-    ]
+    tasks = [("Literature (OpenAlex)", lambda: check_literature_openalex(names))]
+    if lat is not None and lon is not None:
+        tasks = [
+            ("Wikidata", lambda: check_wikidata(lat, lon)),
+            ("Wikipedia", lambda: check_wikipedia(lat, lon)),
+            ("OpenStreetMap", lambda: check_openstreetmap(lat, lon)),
+            *tasks,
+        ]
     rows = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=len(tasks)) as pool:
         futs = [(label, pool.submit(fn)) for label, fn in tasks]
@@ -605,7 +590,7 @@ def check_internal_dupes(meta: dict[str, Any], others: list[Finding]) -> list[st
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Validate earthdex findings and flag duplicates.")
+    ap = argparse.ArgumentParser(description="Validate pastdex findings and flag duplicates.")
     ap.add_argument("files", nargs="*", help="Changed finding/data files to check (defaults to all findings/*.md)")
     ap.add_argument("--offline", action="store_true", help="Skip outside lookups")
     ap.add_argument("--summary", help="Optional path to write a Markdown summary table (e.g. $GITHUB_STEP_SUMMARY)")
@@ -629,8 +614,9 @@ def main() -> int:
     parse = cache(parse_frontmatter)
     catalog = None
     hard_errors = check_hygiene(paths)
-    hard_errors += check_location_leaks(paths, parse)
-    md_lines = ["## earthdex check summary", ""]
+    leaks = check_location_leaks(paths, parse)
+    hard_errors += leaks
+    md_lines = ["## pastdex check summary", ""]
 
     for p in paths:
         if not p.exists():
@@ -993,7 +979,7 @@ def main() -> int:
 
         rows: list[tuple[str, str, str]] = [
             ("Location", *LOCATION_ROWS.get(location_value(meta), LOCATION_ROWS["withheld"])),
-            ("Duplicates in earthdex", "MATCH_FOUND" if dupes else "CLEAR", "; ".join(dupes) if dupes else f"0 matches across {len(others)} existing finding(s)"),
+            ("Duplicates in pastdex", "MATCH_FOUND" if dupes else "CLEAR", "; ".join(dupes) if dupes else f"0 matches across {len(others)} existing finding(s)"),
         ]
         if viewer_check is not None:
             rows.append(viewer_check)
@@ -1017,10 +1003,12 @@ def main() -> int:
 
         if args.offline:
             rows.append(("Outside lookups", "SKIPPED", "offline mode"))
-        elif withheld:
+        elif withheld and location_value(meta) != "none":
             rows.append(("Outside lookups", "SKIPPED", "no public location, so nothing was sent to outside services"))
-        elif location_problems:
+        elif location_problems or leaks:
             rows.append(("Outside lookups", "SKIPPED", "fix the location problems first"))
+        elif withheld:
+            rows.extend(run_external_checks(None, None, meta))
         elif lat is None or lon is None:
             rows.append(("Outside lookups", "SKIPPED", "no point `coords`"))
         else:

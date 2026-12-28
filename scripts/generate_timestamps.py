@@ -18,6 +18,8 @@ import sys
 FINDING_RE = re.compile(r"^findings/([^/_][^/]*)\.md$")
 FOLLOWUP_RE = re.compile(r"^findings/followups/([^/_][^/]*)/([^/_][^/]*)\.md$")
 FOLLOWUP_IMG_EXT_RE = re.compile(r"\.(?:webp|png|jpe?g|svg|gif|avif)$", re.I)
+# Pastdex was split from Earthdex at this commit. Earlier commits quote Earthdex pull request numbers.
+SPLIT_FROM_EARTHDEX = "61ffc64"
 PR_NUM_RE = re.compile(r"(?:\(#(\d+)\)\s*$|Merge pull request #(\d+)\b)")
 
 
@@ -142,6 +144,7 @@ def main() -> int:
             "log",
             "--format=COMMIT %s",
             "--name-only",
+            f"{SPLIT_FROM_EARTHDEX}..HEAD",
             "--",
             "findings/",
         ],

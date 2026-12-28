@@ -27,7 +27,9 @@ SENSITIVE_RE = re.compile(
     r"caves?|caverns?|speleo\w*|"
     r"meteorites?|"
     r"(?:rare|endangered|threatened|protected)[\s_-](?:species|plants?|animals?|orchids?)|"
-    r"nest(?:s|ing)?[\s_-]sites?)\b",
+    r"nest(?:s|ing)?[\s_-]sites?|"
+    r"battle[\s_-]?(?:fields?|sites?)|hoards?|mumm(?:y|ies)|sarcophag\w*|catacombs?|ossuar(?:y|ies)|"
+    r"(?:ancient|buried|lost|prehistoric|medieval|roman|maya|inca)[\s_-](?:\w+[\s_-])?towns?)\b",
     re.IGNORECASE,
 )
 
@@ -63,7 +65,8 @@ TEXT_PATTERNS: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"\bgeo:-?\d"), "a geo link"),
     (re.compile(r"\b(?:tile|MGRS)\W{0,3}\d{2}[C-HJ-NP-X][A-Z]{2}\b"), "a satellite tile ID"),
     (re.compile(r"https?://\S*[/#?&@=,]-?\d{1,3}\.\d+(?:,|/|%2C|&\w+=)-?\d{1,3}\.\d", re.IGNORECASE), "a link that contains coordinates"),
-    (re.compile(r"(?<![A-Z0-9])[2-9CFGHJMPQRVWX]{4,8}\+[2-9CFGHJMPQRVWX]{2,3}(?![A-Z0-9])"), "a Plus Code"),
+    # Joined tablets have numbers such as K 3375+82, so this one needs a letter. PLACE_PATTERNS has the strict version.
+    (re.compile(r"(?<![A-Z0-9])(?=[2-9+]*[CFGHJMPQRVWX])[2-9CFGHJMPQRVWX]{4,8}\+[2-9CFGHJMPQRVWX]{2,3}(?![A-Z0-9])"), "a Plus Code"),
     (re.compile(r"///[^\W\d_]+\.[^\W\d_]+\.[^\W\d_]+|what3words\.com|w3w\.co", re.IGNORECASE),
      "a what3words address"),
     (re.compile(
@@ -86,6 +89,7 @@ PROSE_PATTERNS: list[tuple[re.Pattern[str], str]] = [
 ]
 # Only for withheld places. Entries that are not about a place can say where something happened.
 PLACE_PATTERNS: list[tuple[re.Pattern[str], str]] = [
+    (re.compile(r"(?<![A-Z0-9])[2-9CFGHJMPQRVWX]{4,8}\+[2-9CFGHJMPQRVWX]{2,3}(?![A-Z0-9])"), "a Plus Code"),
     (re.compile(
         r"\d\s*(?i:km|kilomet(?:re|er)s?|mi|miles?|m|met(?:re|er)s?)\s+(?i:due\s+|to\s+the\s+)?"
         r"(?:(?i:north|south|east|west)[\w-]*(?:\s+(?i:east|west))?|[NSEW]{1,3})\s+(?i:of|from)\s+(?i:the\s+)?(?:\w+\s+of\s+)?[A-Z]"),

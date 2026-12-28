@@ -12,7 +12,7 @@ Security model:
     `core.fsmonitor=false`, `core.symlinks=false`, verifies the exact `head_sha`,
     and invokes only trusted base-branch scripts with `PYTHONSAFEPATH=1` (and with
     `GITHUB_TOKEN` stripped from `check_finding.py`).
-  - Publishes a `earthdex/check-finding` commit status onto the PR head commit so
+  - Publishes a `pastdex/check-finding` commit status onto the PR head commit so
     `auto-merge.yml` immediately merges passing PRs with zero manual approval.
 """
 from __future__ import annotations
@@ -39,7 +39,7 @@ try:
 except ImportError:
     SSL_CTX = ssl.create_default_context()
 
-STATUS_CONTEXT = "earthdex/check-finding"
+STATUS_CONTEXT = "pastdex/check-finding"
 TRUSTED_CREATORS = {"github-actions[bot]"}
 PRINT_LOCK = threading.Lock()
 GIT_LOCK = threading.Lock()
@@ -65,7 +65,7 @@ def gh_json(
     headers = {
         "Authorization": f"Bearer {token}",
         "Accept": "application/vnd.github+json",
-        "User-Agent": "earthdex-check-unchecked/1.0",
+        "User-Agent": "pastdex-check-unchecked/1.0",
         "X-GitHub-Api-Version": "2022-11-28",
     }
     if data is not None:
@@ -232,7 +232,7 @@ def check_one_pr(
         note(f"- PR #{pr_num}: head moved (`{head_sha[:8]}` -> `{actual_sha[:8]}`); skipping stale SHA.")
         return "skipped"
 
-    post_status(repo, head_sha, token, "pending", "Running earthdex policy and finding checks...", run_url)
+    post_status(repo, head_sha, token, "pending", "Running pastdex policy and finding checks...", run_url)
 
     co = subprocess.run(
         [
@@ -259,7 +259,7 @@ def check_one_pr(
             "HOME": os.environ.get("HOME", "/tmp"),
             "PYTHONSAFEPATH": "1",
             "GITHUB_TOKEN": token,
-            "EARTHDEX_REPO_ROOT": str(wt_dir),
+            "PASTDEX_REPO_ROOT": str(wt_dir),
         }
         pol = subprocess.run(
             [
@@ -294,7 +294,7 @@ def check_one_pr(
         )
         changed = [f for f in diff.stdout.split("\0") if f]
         if not changed:
-            post_status(repo, head_sha, token, "success", "All earthdex checks passed", run_url)
+            post_status(repo, head_sha, token, "success", "All pastdex checks passed", run_url)
             note(f"- **PR #{pr_num}** (`@{pr_author}`): **PASS** (no added/modified findings)")
             return "passed"
 
@@ -304,7 +304,7 @@ def check_one_pr(
             "HOME": os.environ.get("HOME", "/tmp"),
             "PYTHONSAFEPATH": "1",
             "PYTHONPATH": str(trusted_dir),
-            "EARTHDEX_REPO_ROOT": str(wt_dir),
+            "PASTDEX_REPO_ROOT": str(wt_dir),
         }
         chk = subprocess.run(
             [sys.executable, str(trusted_dir / "check_finding.py"), "--", *changed],
@@ -321,7 +321,7 @@ def check_one_pr(
             note(f"- **PR #{pr_num}** (`@{pr_author}`): **CHECK FAILED** — {desc}")
             return "failed"
 
-        post_status(repo, head_sha, token, "success", "All earthdex checks passed", run_url)
+        post_status(repo, head_sha, token, "success", "All pastdex checks passed", run_url)
         note(f"- **PR #{pr_num}** (`@{pr_author}`): **PASS** (`{head_sha[:8]}`, {len(changed)} file(s))")
         return "passed"
     except subprocess.TimeoutExpired:
@@ -345,7 +345,7 @@ def main() -> int:
     args = ap.parse_args()
 
     token = os.environ.get("GITHUB_TOKEN", "").strip()
-    repo = os.environ.get("REPO_FULL", "WoshuaJolk/earthdex").strip()
+    repo = os.environ.get("REPO_FULL", "WoshuaJolk/pastdex").strip()
     run_url = os.environ.get("RUN_URL", f"https://github.com/{repo}/actions").strip()
     if not token:
         note("Missing GITHUB_TOKEN; aborting.")

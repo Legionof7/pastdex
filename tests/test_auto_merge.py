@@ -29,7 +29,7 @@ class CheckResultTests(unittest.TestCase):
         with patch.object(merge, "gh_json", side_effect=api):
             return merge.pr_check_passed("o/r", "sha", "token", RULES_AT)
 
-    def status(self, state, login="github-actions[bot]", context="earthdex/check-finding", at="2026-12-24T00:00:00Z"):
+    def status(self, state, login="github-actions[bot]", context="pastdex/check-finding", at="2026-12-24T00:00:00Z"):
         return {"context": context, "state": state, "creator": {"login": login}, "created_at": at}
 
     def test_only_our_bot_status_counts_and_newest_wins(self):

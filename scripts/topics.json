@@ -1,34 +1,26 @@
 {
-  "geology": {
-    "label": "Geology",
-    "description": "Landslides, craters, volcanoes, faults, and the sea floor."
+  "scripts": {
+    "label": "Scripts",
+    "description": "Undeciphered writing, sign values, and how writing systems work."
   },
-  "hydrology": {
-    "label": "Hydrology",
-    "description": "Rivers, lakes, floods, glaciers, and oceans."
+  "texts": {
+    "label": "Texts",
+    "description": "Inscriptions, tablets, papyri, manuscripts, and lost works."
   },
-  "atmosphere": {
-    "label": "Atmosphere",
-    "description": "Weather, dust, natural gases, and climate."
-  },
-  "biology": {
-    "label": "Biology",
-    "description": "Species, ecosystems, and fossils."
-  },
-  "environment": {
-    "label": "Environment",
-    "description": "Change caused by people, such as pollution, leaks, mining, and deforestation."
+  "languages": {
+    "label": "Languages",
+    "description": "Word origins, lost languages, and how languages are related."
   },
   "archaeology": {
     "label": "Archaeology",
-    "description": "Settlements, tombs, earthworks, and rock art."
+    "description": "Settlements, tombs, earthworks, rock art, and wrecks."
   },
-  "linguistics": {
-    "label": "Linguistics",
-    "description": "Scripts, decipherments, inscriptions, and the history of words and languages."
+  "objects": {
+    "label": "Objects",
+    "description": "Tools, art, coins, and what they are made of."
   },
   "history": {
     "label": "History",
-    "description": "Wrecks, lost places, past events, and corrected records."
+    "description": "Past events, dates, people, lost places, and corrected records."
   }
 }

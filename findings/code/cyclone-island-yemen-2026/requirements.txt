@@ -1,9 +1,0 @@
-numpy
-scipy
-rasterio
-pyproj
-pillow
-matplotlib
-pystac-client
-planetary-computer
-certifi

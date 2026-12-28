@@ -7,7 +7,7 @@ on:
     paths:
       - "findings/**"
       - "!findings/_timestamps.json"
-      - "report-earth-discovery.md"
+      - "report-past-discovery.md"
 
 permissions:
   contents: write
@@ -26,8 +26,8 @@ jobs:
         id: reval
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REVALIDATE_SECRET: ${{ secrets.EARTHDEX_REVALIDATE_SECRET }}
-          SITE_URL: ${{ vars.EARTHDEX_SITE_URL }}
+          REVALIDATE_SECRET: ${{ secrets.PASTDEX_REVALIDATE_SECRET }}
+          SITE_URL: ${{ vars.PASTDEX_SITE_URL }}
           REPO_FULL: ${{ github.repository }}
           BEFORE_SHA: ${{ github.event.before }}
           AFTER_SHA: ${{ github.sha }}
@@ -38,7 +38,7 @@ jobs:
 
           token = os.environ.get("GITHUB_TOKEN", "").strip()
           secret = os.environ.get("REVALIDATE_SECRET", "").strip()
-          repo = os.environ.get("REPO_FULL", "WoshuaJolk/earthdex").strip()
+          repo = os.environ.get("REPO_FULL", "WoshuaJolk/pastdex").strip()
           before = os.environ.get("BEFORE_SHA", "").strip()
           after = os.environ.get("AFTER_SHA", "").strip()
           event_name = os.environ.get("EVENT_NAME", "").strip()
@@ -53,7 +53,7 @@ jobs:
                   headers={
                       "Authorization": f"Bearer {token}",
                       "Accept": "application/vnd.github+json",
-                      "User-Agent": "earthdex-revalidate/1.0",
+                      "User-Agent": "pastdex-revalidate/1.0",
                   },
               )
               with urllib.request.urlopen(req, timeout=15) as r:
@@ -86,7 +86,7 @@ jobs:
 
                   for f in files:
                       fn = str(f.get("filename") or "")
-                      if fn == "report-earth-discovery.md":
+                      if fn == "report-past-discovery.md":
                           touched_submit = True
                           continue
                       mfu = FOLLOWUP_RE.match(fn)
@@ -110,7 +110,7 @@ jobs:
 
           site = os.environ.get("SITE_URL", "").strip().rstrip("/")
           if not secret or not site:
-              print("EARTHDEX_SITE_URL or EARTHDEX_REVALIDATE_SECRET not set; skipping.")
+              print("PASTDEX_SITE_URL or PASTDEX_REVALIDATE_SECRET not set; skipping.")
               raise SystemExit(0)
 
           payload = {}
@@ -129,7 +129,7 @@ jobs:
               headers={
                   "Authorization": f"Bearer {secret}",
                   "Content-Type": "application/json",
-                  "User-Agent": "earthdex-revalidate/1.0",
+                  "User-Agent": "pastdex-revalidate/1.0",
               },
               method="POST",
           )
@@ -155,8 +155,8 @@ jobs:
       - name: Update immutable git timestamps
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REVALIDATE_SECRET: ${{ secrets.EARTHDEX_REVALIDATE_SECRET }}
-          SITE_URL: ${{ vars.EARTHDEX_SITE_URL }}
+          REVALIDATE_SECRET: ${{ secrets.PASTDEX_REVALIDATE_SECRET }}
+          SITE_URL: ${{ vars.PASTDEX_SITE_URL }}
           SLUGS_JSON: ${{ needs.revalidate-fast.outputs.slugs_json }}
           AUTHORS_JSON: ${{ needs.revalidate-fast.outputs.authors_json }}
         run: |
