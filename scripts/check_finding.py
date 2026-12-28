@@ -4,7 +4,7 @@ pastdex finding checker: file hygiene, location safety, viewer fields, duplicate
 
 Hard-fail checks (exit 1):
   1. Hygiene: rejects bulk binaries (>500 KB, GeoTIFF, LAS, NetCDF, etc.), leaked credentials and local paths.
-  2. Parse and structure: valid YAML frontmatter with `id`, `claim`, `kind`, `topic`, `era`,
+  2. Parse and structure: valid YAML frontmatter with `id`, `claim`, `kind`, `topic`, `subjects`,
      `categories` and `location`.
   3. Location safety: `location: public` needs coordinates. `location: withheld` must have none anywhere,
      and is required for kinds of find that get looted, poached or damaged. `location: none` is for finds
@@ -60,7 +60,24 @@ def load_list(name: str) -> dict[str, Any]:
 CATEGORIES: dict[str, str] = load_list("categories.json")
 TOPICS: dict[str, dict[str, str]] = load_list("topics.json")
 COUNTRIES: dict[str, str] = load_list("countries.json")
-ERAS: dict[str, str] = load_list("eras.json")
+SUBJECT_LIST = "the Getty Art & Architecture Thesaurus"
+SUBJECT_TERMS: dict[str, list[Any]] = load_list("subject_terms.json")["terms"]
+SUBJECT_NAMES: set[str] = {row[0] for row in SUBJECT_TERMS.values()}
+
+
+def subject_hints() -> dict[str, list[str]]:
+    """Other spellings, and names without the part in brackets, with the official names they could mean."""
+    hints: dict[str, list[str]] = {}
+    for row in SUBJECT_TERMS.values():
+        name = row[0]
+        for other in (name, name.split(" (")[0], *(row[2] if len(row) > 2 else [])):
+            found = hints.setdefault(other.casefold(), [])
+            if name not in found:
+                found.append(name)
+    return hints
+
+
+SUBJECT_HINTS = subject_hints()
 
 FORBIDDEN_EXTS = {
     ".tif", ".tiff", ".jp2", ".img", ".ecw", ".sid", ".vrt", ".las", ".laz", ".e57", ".ply",
@@ -314,15 +331,22 @@ def check_topic(meta: dict[str, Any]) -> list[str]:
     return [f"`topic` must be one of: {', '.join(TOPICS)}"]
 
 
-def check_era(meta: dict[str, Any]) -> list[str]:
-    eras = meta.get("era")
-    if not isinstance(eras, list) or not eras or not all(isinstance(e, str) and e in ERAS for e in eras):
-        return [f"`era` must list one or more of: {', '.join(ERAS)}"]
-    if len(set(eras)) != len(eras):
-        return ["`era` lists the same range twice"]
-    if "undated" in eras and len(eras) > 1:
-        return ["`era: undated` cannot be combined with a date range"]
-    return []
+def check_subjects(meta: dict[str, Any]) -> list[str]:
+    terms = meta.get("subjects")
+    if not isinstance(terms, list) or not 1 <= len(terms) <= 5:
+        return [f"`subjects` must list 1 to 5 terms from {SUBJECT_LIST}, spelled as in `scripts/subject_terms.json`"]
+    errs: list[str] = []
+    for n, term in enumerate(terms, 1):
+        if isinstance(term, str) and term in SUBJECT_NAMES:
+            continue
+        hints = SUBJECT_HINTS.get(str(term).strip().casefold(), [])
+        # The term itself is not repeated, in case it names a place that must stay private.
+        errs.append(f"`subjects` item {n} is not in {SUBJECT_LIST}. " + (
+            "Use " + " or ".join(f"`{h}`" for h in hints[:8]) if hints else
+            "Search `scripts/subject_terms.json` for the closest one"))
+    if len(set(map(str, terms))) != len(terms):
+        errs.append("`subjects` lists the same term twice")
+    return errs
 
 
 def check_categories(meta: dict[str, Any]) -> list[str]:
@@ -811,7 +835,7 @@ def main() -> int:
             hard_errors.append(f"`{rel}`: `short_description` is {len(sdesc)} chars (keep <= 120 chars)")
 
         location_problems = check_location(meta)
-        for problem in (*location_problems, *check_topic(meta), *check_era(meta), *check_categories(meta), *check_status(meta), *check_observed_dates(meta)):
+        for problem in (*location_problems, *check_topic(meta), *check_subjects(meta), *check_categories(meta), *check_status(meta), *check_observed_dates(meta)):
             hard_errors.append(f"`{rel}`: {problem}")
         withheld = is_withheld(meta)
 

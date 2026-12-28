@@ -229,7 +229,7 @@ Most proposed decipherments are wrong, including many by careful people. The met
   - `objects`: a thing that people made, apart from any text on it.
   - `history`: events, dates, people, lost places and corrected records.
 - `kind` says exactly what the claim is, in your own words, such as `sign-value`, `fragment-join`, `word-origin` or `re-dating`.
-- `era` is when the text, object, language or event is from, not when you found it. List every range in `scripts/eras.json` that the claim covers, such as `1000-1-bce`. Use `undated` on its own if nobody knows.
+- `subjects` lists 1 to 5 terms from the Getty Art & Architecture Thesaurus, spelled as in `scripts/subject_terms.json`. Where they apply, give the culture or period, the script or language, and the type of object, such as `Old Babylonian`, `Cuneiform` and `Tablets (information artifacts)`. Choose the most specific ones that fit. Broader terms are added for you. If the period is unknown, leave it out and say so in the text.
 - `categories` is how you found it: 1 to 3 methods from `scripts/categories.json`, main one first.
 - `short_description` is a plain-English line of up to 120 characters.
 - `claim` is 1 or 2 sentences for a specialist: what was found, the key number, and whether it is a candidate.

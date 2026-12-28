@@ -31,7 +31,7 @@ class CheckerTests(unittest.TestCase):
     def write(self, slug, body="", **fields):
         path = self.findings / f"{slug}.md"
         meta = dict(id=slug, kind="re-dating", discoverer="@demo", claim="Test", short_description="Test",
-                    categories=["documents"], topic="history", era=["1-500-ce"], location="public", coords=dict(lat_deg=LAT, lon_deg=LON))
+                    categories=["documents"], topic="history", subjects=["Inscriptions"], location="public", coords=dict(lat_deg=LAT, lon_deg=LON))
         meta.update(fields)
         path.write_text("---\n" + yaml.safe_dump(meta) + "---\n" + body)
         return path
@@ -195,19 +195,28 @@ class CheckerTests(unittest.TestCase):
                    observed_dates=["2025-06-01"])
         self.assertPasses()
 
-    def test_topic_and_era(self):
+    def test_topic_and_subjects(self):
         for fields, text in [
             (dict(topic=None), "`topic` must be"), (dict(topic="satellite"), "`topic` must be"),
             (dict(topic=["history"]), "`topic` must be"), (dict(topic="archaeology"), "`topic` must be"),
-            (dict(era=None), "`era` must list"), (dict(era=[]), "`era` must list"), (dict(era="undated"), "`era` must list"),
-            (dict(era=["Bronze Age"]), "`era` must list"), (dict(era=[["1-500-ce"]]), "`era` must list"),
-            (dict(era=["1-500-ce", "1-500-ce"]), "twice"), (dict(era=["1-500-ce", "undated"]), "cannot be combined"),
+            (dict(subjects=None), "`subjects` must list"), (dict(subjects=[]), "`subjects` must list"),
+            (dict(subjects=["Ostraka"] * 6), "`subjects` must list"), (dict(subjects=["Ostraka", "Ostraka"]), "twice"),
+            (dict(subjects=["ostraca"]), "Use `Ostraka`"),
+            (dict(subjects=["Akkadian"]), "`Akkadian (culture or style)` or `Akkadian (language)`"),
+            (dict(subjects=["Unicorn sightings"]), "closest one"),
         ]:
             self.write("crater", **fields)
             self.assertFails(text)
 
-        self.write("crater", era=["1000-1-bce", "1-500-ce"])
+        self.write("crater", subjects=["Old Babylonian", "Cuneiform", "Tablets (information artifacts)"])
         self.assertPasses()
+
+    def test_subject_list_is_complete(self):
+        terms = checker.SUBJECT_TERMS
+        self.assertGreater(len(terms), 15000)
+        self.assertEqual(len({row[0].casefold() for row in terms.values()}), len(terms))
+        for row in terms.values():
+            self.assertTrue(all(b in terms for b in row[1]), row)
 
     def test_location_none(self):
         base = dict(kind="word-origin", topic="languages", location="none", coords=None)

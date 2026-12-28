@@ -8,8 +8,8 @@ claim_type: new discovery  # e.g. new discovery, new reading, correction, redisc
 kind: unknown              # What the claim is, in your own words: sign-value, fragment-join, word-origin, re-dating...
 topic: texts               # What the claim is about: scripts | texts | languages | objects | history
                            # (see scripts/topics.json)
-era:                       # When the text, object or event is from, not when you found it. List every range the claim
-  - undated                # covers, such as 1000-1-bce (see scripts/eras.json). Use undated on its own if nobody knows
+subjects:                  # 1-5 Getty AAT terms, spelled as in scripts/subject_terms.json: the culture or period, the
+  - Inscriptions           # script or language, and the type of object, such as Old Babylonian, Cuneiform, Ostraka
 categories:                # How it was found. 1-3 values, main one first (see scripts/categories.json)
   - text-analysis
 status: candidate          # candidate | multi-source | expert-reviewed | source-confirmed | ground-confirmed

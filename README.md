@@ -24,12 +24,12 @@ The checker looks for coordinates, grid references, map links, scene IDs and ima
 
 Withheld findings cannot carry pictures, data tables or precise charts, because these can be matched to open data even when cropped or blurred. [scripts/protect.py](scripts/protect.py) makes the safe versions: an illustration drawn by the site, a coarse chart, and a fingerprint of the files you keep private.
 
-## Topics, eras and methods
+## Topics, subjects and methods
 
 | Field | Says | Values |
 |---|---|---|
 | `topic:` | What the claim is about | One of the five in [scripts/topics.json](scripts/topics.json) |
-| `era:` | When the text, object or event is from | One or more of the date ranges in [scripts/eras.json](scripts/eras.json), or `undated` |
+| `subjects:` | Standard subject terms, such as the culture or period, the script and the type of object | 1 to 5 names from the [Getty Art & Architecture Thesaurus](https://www.getty.edu/research/tools/vocabularies/aat/) (AAT), listed in [scripts/subject_terms.json](scripts/subject_terms.json) |
 | `categories:` | How it was found | 1 to 3 methods from [scripts/categories.json](scripts/categories.json), main one first |
 | `kind:` | Exactly what it is | Your own words |
 
@@ -48,6 +48,8 @@ Choose the topic by what the claim is about, not the evidence used:
 - How a writing system works is `scripts`. What one inscription or manuscript says is `texts`.
 - A thing that people made is `objects`, unless the claim is about the text on it.
 - Archaeological sites, buildings, burials, rock art and wrecks belong on [Earthdex](https://earthdex.org), along with landforms, fossils and wildlife.
+
+The Getty thesaurus is the usual subject list for museum and heritage collections. Where they apply, give the culture or period, the script or language, and the type of object, such as `Old Babylonian`, `Cuneiform` and `Tablets (information artifacts)`. A few things have no term. Use the closest one and put the exact type in `kind:`.
 
 ## Adding a finding
 
@@ -77,5 +79,6 @@ For public locations, the second command sends the coordinates to Wikidata, Wiki
 
 - **Findings, follow-ups, data tables and figures:** [CC BY 4.0](LICENSE-CONTENT)
 - **Scripts, analysis code and tooling:** [MIT License](LICENSE-CODE)
+- **`scripts/subject_terms.json`:** contains information from the [Art & Architecture Thesaurus (AAT)](https://www.getty.edu/research/tools/vocabularies/aat/), which is made available under the [ODC Attribution License](https://opendatacommons.org/licenses/by/1-0/). We kept selected branches, with English names and broader terms only. [scripts/build_subject_terms.py](scripts/build_subject_terms.py) rebuilds it.
 
 By submitting a pull request, you agree to license your content under CC BY 4.0 and your code under the MIT License, and you keep the copyright to your work.
