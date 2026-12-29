@@ -12,6 +12,10 @@
       "at": "2026-12-29T06:03:12Z",
       "sha": "f0bc2ef"
     },
+    "dream-of-the-red-chamber-001": {
+      "at": "2026-12-29T20:29:06Z",
+      "sha": "6e397bb"
+    },
     "geniza-will-debt-list-001": {
       "at": "2026-12-29T00:30:02Z",
       "sha": "e8ab480"
@@ -43,6 +47,10 @@
     "mul-apin-k16243-k11066-001": {
       "at": "2026-12-29T20:27:58Z",
       "sha": "8f9cd8f"
+    },
+    "old-new-and-no-music-001": {
+      "at": "2026-12-29T20:29:01Z",
+      "sha": "55fe172"
     },
     "pacific-navigation-dangers-1866-001": {
       "at": "2026-12-29T20:28:22Z",
@@ -82,6 +90,8 @@
     "20": "/hillsborough-recorder-armenian-wedding-001",
     "21": "/kinder-und-hausmaerchen-001",
     "22": "/pacific-navigation-dangers-1866-001",
+    "23": "/dream-of-the-red-chamber-001",
+    "24": "/old-new-and-no-music-001",
     "25": "/beaune-grape-harvest-series-001"
   }
 }
