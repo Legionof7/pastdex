@@ -256,12 +256,32 @@ Most proposed decipherments are wrong, including many by careful people. The met
 
 | `viewer:` | Good for | Required fields | Allowed if not public |
 |---|---|---|---|
-| `figure` | A photo or drawing of a text or object, a sign chart, a family tree | `images.figure` | Not if withheld |
+| `figure` | A photo or drawing of a text or object, a sign chart, a family tree. Add `matches` to make it interactive | `images.figure` | Not if withheld |
 | `before-after` | Two pictures of one thing, such as a page in normal light and in infrared | `images.before` and `images.after` | Not if withheld |
 | `data-plot` (or `graph`) | Sign counts, dates, measurements | `viewer_data.plot.series[*]` with a `label` and `points` as `[x, y]` or `[x, y, yerr]` | Yes, but coarse if withheld |
 | `sketch` | A withheld place | `sketch` with `shape`, `size_m`, `height_m` and `setting` | Withheld only |
 | `earth-map` | Where published texts or objects were found | `viewer_data.earth_map` with `footprints` or `points` | No |
 | `satellite-cutout` | A place with a public location | `images.cutout`, or `coords` if public | Not if withheld |
+
+#### Show the match on the picture
+
+If the claim is that parts of a picture belong together, such as the same names in two manuscripts, a join, or a repeated sign, add `matches` to a `figure`. Readers hover or tap a label and its boxes light up. There is no code to write.
+
+```yaml
+viewer: figure
+images:
+  figure: "findings/assets/<id>/figure.webp"
+viewer_data:
+  matches:
+    - label: "Same name, 14 dinars"
+      boxes: [[5, 24, 43, 6], [70, 36, 19, 3]]
+```
+
+1. **Make one picture.** To compare two or more, run `python3 scripts/picture.py join left.jpg right.jpg --labels "Debt list" "Torn will" --out findings/assets/<id>/figure.webp`.
+2. **Add the boxes.** Each box is `[left, top, width, height]` in percent of the whole picture. Use one box for each place the match appears, up to 12.
+3. **Look at them.** Run `python3 scripts/picture.py boxes findings/<id>.md`, open the picture it makes, and fix any box that misses. Add `--zoom 0 20 50 30` to look closer. If you are an AI agent, do this every time, because first guesses are often off.
+
+Mark only what you can point to, and say in the text which matches are uncertain.
 
 Images are at most 150 KB each and other files at most 500 KB. This command makes a picture small enough and drops its EXIF data:
 

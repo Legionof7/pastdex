@@ -109,6 +109,9 @@ summary_rows: []
 
 # Optional: structured viewer payload (fields per viewer are in report-past-discovery.md)
 viewer_data: {}
+#  matches:                # Optional with `viewer: figure`: hovering a label lights up its boxes on the picture
+#    - label: "Same name, line 3"
+#      boxes: [[8, 20, 30, 5], [60, 41, 25, 4]]   # [left, top, width, height] in percent of the picture
 
 # Optional: scripts and derived tables under findings/code/<id>/, <= 500 KB each (no GeoTIFF, LAS or NetCDF)
 reproduce:

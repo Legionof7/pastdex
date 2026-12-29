@@ -142,6 +142,7 @@ VIEWER_REQUIRED_FIELDS: dict[str, list[str]] = {
     "figure": [],
     "sketch": ["sketch"],
 }
+MAX_MATCHES = 40
 PICTURE_VIEWERS = {"satellite-cutout", "before-after", "figure"}
 PICTURE_FIELDS = ("cutout", "cutouts", "figure", "before", "after")
 
@@ -175,6 +176,41 @@ def check_plot_series(series: list[Any], rel: str, prefix: str) -> list[str]:
                 f"`{rel}`: `{prefix}.series[{idx}]` requires a non-empty string `label`{hint} "
                 f"(missing `label` crashes compact/mobile plot rendering)"
             )
+    return errs
+
+
+def check_matches(meta: dict[str, Any]) -> list[str]:
+    """`viewer_data.matches` puts hoverable boxes on `images.figure`: [left, top, width, height] in percent of the picture."""
+    vdata = meta.get("viewer_data") if isinstance(meta.get("viewer_data"), dict) else {}
+    matches = vdata.get("matches")
+    if matches is None:
+        return []
+    images = meta.get("images") if isinstance(meta.get("images"), dict) else {}
+    if not images.get("figure") or str(meta.get("viewer") or "") != "figure":
+        return ["`viewer_data.matches` needs `viewer: figure` and a picture in `images.figure`"]
+    if not isinstance(matches, list) or not 1 <= len(matches) <= MAX_MATCHES:
+        return [f"`viewer_data.matches` must be a list of 1 to {MAX_MATCHES} matches"]
+    errs: list[str] = []
+    sizes: list[float] = []
+    for n, match in enumerate(matches):
+        where = f"`viewer_data.matches[{n}]`"
+        label = match.get("label") if isinstance(match, dict) else None
+        if not isinstance(label, str) or not 1 <= len(label.strip()) <= 100:
+            errs.append(f"{where} needs a `label` of up to 100 characters")
+        boxes = match.get("boxes") if isinstance(match, dict) else None
+        if not isinstance(boxes, list) or not 1 <= len(boxes) <= 12:
+            errs.append(f"{where} needs `boxes`, a list of 1 to 12 boxes like [left, top, width, height]")
+            continue
+        for box in boxes:
+            if not isinstance(box, list) or len(box) != 4 or not all(isinstance(v, (int, float)) and finite_number(v) for v in box):
+                errs.append(f"{where}: each box is four numbers, [left, top, width, height]")
+                continue
+            left, top, width, height = box
+            sizes += box
+            if left < 0 or top < 0 or width <= 0 or height <= 0 or left + width > 100 or top + height > 100:
+                errs.append(f"{where}: a box goes outside the picture. The numbers are percentages from 0 to 100")
+    if sizes and max(sizes) <= 1:
+        errs.append("`viewer_data.matches`: boxes are percentages from 0 to 100, not fractions from 0 to 1")
     return errs
 
 
@@ -858,7 +894,7 @@ def main() -> int:
             hard_errors.append(f"`{rel}`: `short_description` is {len(sdesc)} chars (keep <= 120 chars)")
 
         location_problems = check_location(meta)
-        for problem in (*location_problems, *check_topic(meta), *check_subjects(meta), *check_categories(meta), *check_status(meta), *check_observed_dates(meta), *past_rules.check_entry(meta)):
+        for problem in (*location_problems, *check_topic(meta), *check_subjects(meta), *check_categories(meta), *check_status(meta), *check_observed_dates(meta), *check_matches(meta), *past_rules.check_entry(meta)):
             hard_errors.append(f"`{rel}`: {problem}")
         withheld = is_withheld(meta)
 

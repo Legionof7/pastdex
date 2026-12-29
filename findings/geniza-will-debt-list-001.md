@@ -62,7 +62,24 @@ summary_rows:
     value: "One debtor's name differs"
   - label: "Specialist review"
     value: "None yet"
-viewer_data: {}
+viewer_data:
+  matches:   # [left, top, width, height] in percent of the picture: first in the list, then in the will
+    - label: "Manṣūr b. al-Nāʾila, 14 dinars"
+      boxes: [[5.5, 24.3, 42.6, 5.9], [70.5, 36.4, 19, 3.2]]
+    - label: "Futūḥ, amount torn away"
+      boxes: [[19.8, 30.4, 27.9, 6], [62.6, 35.4, 7.9, 3.1]]
+    - label: "Indian indigo, 28 dinars"
+      boxes: [[5.3, 36, 42.3, 7.3], [63.2, 37.7, 17, 3.2]]
+    - label: "b. Duwayra (name torn away), 8 dinars"
+      boxes: [[17.4, 44, 30.2, 6], [77.6, 40.5, 10.4, 2.6]]
+    - label: "Sayyid al-Ahl al-Qāhirī, amount torn away"
+      boxes: [[14.5, 50, 33, 6.7], [63.5, 39.2, 13.6, 2.9]]
+    - label: "Abū l-Ḥasan al-Qāhirī, 60 silver dirhams"
+      boxes: [[14.1, 57, 33.3, 7], [76.5, 43, 12.5, 2.5]]
+    - label: "Makārim al-Maḥallī, amount torn away"
+      boxes: [[8.2, 62.8, 39.2, 8.6], [64.4, 41.9, 11.6, 2.6]]
+    - label: "Muʿammar al-Qalyūbī, 76 dinars"
+      boxes: [[12.7, 70, 34.1, 6.9], [68.5, 45.1, 20.2, 3.1]]
 reproduce:
   command: "python3 findings/code/geniza-will-debt-list-001/check_match.py PGP_TEXT_DIR PGP_METADATA_DIR"
   files:
