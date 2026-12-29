@@ -76,6 +76,10 @@
       "at": "2026-12-29T20:28:22Z",
       "sha": "dccb538"
     },
+    "sahagun-nahuatl-proverbs-001": {
+      "at": "2026-12-29T20:31:39Z",
+      "sha": "9f89ad4"
+    },
     "smith-and-the-devil-001": {
       "at": "2026-12-29T20:30:19Z",
       "sha": "38f516d"
@@ -122,6 +126,7 @@
     "28": "/islamic-textiles-and-ornament-001",
     "29": "/smith-and-the-devil-001",
     "30": "/boisleux-psalter-hours-001",
+    "31": "/sahagun-nahuatl-proverbs-001",
     "32": "/english-cookbooks-001"
   }
 }
