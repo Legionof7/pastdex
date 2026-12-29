@@ -7,6 +7,10 @@
     "geniza-will-debt-list-001": {
       "at": "2026-12-29T00:30:02Z",
       "sha": "e8ab480"
+    },
+    "telegraph-insider-trading-1865-001": {
+      "at": "2026-12-29T06:17:08Z",
+      "sha": "63553c6"
     }
   },
   "followups": {},
@@ -18,6 +22,7 @@
     "4": "/geniza-will-debt-list-001",
     "5": "/geniza-will-debt-list-001",
     "6": "/geniza-will-debt-list-001",
-    "7": "/butler-wedding-telegram-1864-001"
+    "7": "/butler-wedding-telegram-1864-001",
+    "8": "/telegraph-insider-trading-1865-001"
   }
 }
