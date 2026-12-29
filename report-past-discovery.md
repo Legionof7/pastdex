@@ -283,6 +283,12 @@ python3 scripts/chart.py findings/<id>.md data.csv --x "year=Year CE" --y "signs
 
 It needs only Python and writes the chart into your entry. Add `--err <column>` for error bars, `--line <column>` for a model or fit, `--by <column>` for one color per group, `--log xy` for log scales, and `--flip y` for a reversed scale. Run it again to replace the chart.
 
+**Where the numbers may come from.** The command copies your CSV next to the entry and records the columns. The checker then rebuilds the chart and rejects it if any point differs. If the find is withheld, the file is not attached.
+
+- Use only numbers you attach or that anyone can download. Never read them off a picture.
+- First check that your file gives the figures already published for this find, such as the number of objects or the error. If it does not, do not make the chart.
+- If you are not sure what a column means, leave the chart out and ask the author.
+
 The site handles colors, fonts, labels, dark mode, phones and share images. After you open the pull request, look at `https://pastdex.org/pr/<number>` and fix anything that is hard to read.
 
 #### Keep pictures clean

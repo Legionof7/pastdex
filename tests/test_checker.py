@@ -11,6 +11,7 @@ import yaml
 SCRIPTS = Path(__file__).resolve().parent.parent / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 
+import chart  # noqa: E402
 import check_finding as checker  # noqa: E402
 import commit_location  # noqa: E402
 import location_guard as guard  # noqa: E402
@@ -23,7 +24,6 @@ class ChartCommandTests(unittest.TestCase):
     ENTRY = "---\nid: a\nviewer: figure\nviewer_data:\n  highlights:\n    - label: keep\n  plot:\n    old: 1\nname: B\n---\nBody\n"
 
     def run_chart(self, table: str, *args: str, entry: str | None = None):
-        import chart
         with tempfile.TemporaryDirectory() as d:
             e, c = Path(d) / "e.md", Path(d) / "d.csv"
             e.write_text(entry or self.ENTRY)
@@ -55,6 +55,65 @@ class ChartCommandTests(unittest.TestCase):
         rows = "".join(f"{i},{i if i < 50 else 50}\n" for i in range(101))
         meta, _, _ = self.run_chart("t,v\n" + rows, "--x", "t", "--line", "v")
         self.assertEqual(meta["viewer_data"]["plot"]["series"][0]["points"], [[0, 0], [50, 50], [100, 50]])
+
+    def linked(self, d, head="reproduce:\n  files: []\n"):
+        """An entry with a chart made by the real command."""
+        root = Path(d)
+        (root / "findings").mkdir()
+        entry = root / "findings" / "a.md"
+        entry.write_text("---\nid: a\n" + head + "name: B\n---\n")
+        (root / "d.csv").write_text("t,v,m\n1,2.5,1\n2,4,2\n3,7,3\n")
+        with redirect_stdout(io.StringIO()):
+            chart.main([str(entry), str(root / "d.csv"), "--x", "t", "--y", "v", "--line", "m"])
+        return root, entry
+
+    def problems(self, root, entry, change=lambda meta: None):
+        meta = yaml.safe_load(entry.read_text().split("---\n")[1])
+        change(meta)
+        with patch.object(checker, "REPO_ROOT", root):
+            return checker.check_chart_source(meta, meta["viewer_data"]["plot"])
+
+    def test_chart_is_rebuilt_from_its_attached_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            root, entry = self.linked(d)
+            errs, note = self.problems(root, entry)
+            self.assertEqual(errs, [])
+            self.assertIn("every point matches", note)
+            plot = lambda m: m["viewer_data"]["plot"]
+            for change, words in (
+                (lambda m: plot(m)["series"][0]["points"][1].__setitem__(1, 5), "does not match"),
+                (lambda m: plot(m)["series"][0]["points"].pop(), "does not match"),
+                (lambda m: plot(m)["series"].pop(), "does not match"),
+                (lambda m: plot(m)["made_from"].__setitem__("x", "nope"), "cannot be rebuilt"),
+                (lambda m: plot(m)["made_from"].__setitem__("file", "findings/code/a/../b/d.csv"), "must be a CSV"),
+                (lambda m: m.pop("reproduce"), "reproduce.files"),
+            ):
+                errs, _ = self.problems(root, entry, change)
+                self.assertTrue(errs and words in errs[0], (words, errs))
+            relabel = lambda m: plot(m)["series"][0].__setitem__("label", "Better words")
+            self.assertEqual(self.problems(root, entry, relabel)[0], [])
+            (root / "findings/code/a/d.csv").write_text("t,v,m\n1,2.5,1\n2,9,2\n3,7,3\n")
+            self.assertIn("does not match", self.problems(root, entry)[0][0])
+            (root / "findings/code/a/d.csv").unlink()
+            self.assertIn("missing", self.problems(root, entry)[0][0])
+
+    def test_chart_without_a_file_is_only_noted(self):
+        self.assertEqual(checker.check_chart_source({"id": "a"}, {"series": []})[0], [])
+        self.assertIn("not linked", checker.check_chart_source({"id": "a"}, {"series": []})[1])
+
+    def test_file_is_listed_in_every_layout(self):
+        for head in ("", "reproduce:\n  command: null # x\n  files: []\n  #  - path: c.py\n  repo: null\n", "reproduce:\n  files:\n    - path: c.py\n      label: Code\n  repo: null\n", "reproduce:\n  files:\n  - path: c.py\n    label: Code\n"):
+            with tempfile.TemporaryDirectory() as d:
+                root, entry = self.linked(d, head)
+                meta = yaml.safe_load(entry.read_text().split("---\n")[1])
+                self.assertEqual([f["path"] for f in meta["reproduce"]["files"]], ["findings/code/a/d.csv"] + (["c.py"] if "Code" in head else []))
+                self.assertEqual(self.problems(root, entry)[0], [])
+
+    def test_withheld_find_keeps_its_file_private(self):
+        with tempfile.TemporaryDirectory() as d:
+            root, entry = self.linked(d, "location: withheld\n")
+            self.assertNotIn("made_from", entry.read_text())
+            self.assertFalse((root / "findings/code").exists())
 
     def test_says_when_it_thins_or_drops(self):
         meta, _, out = self.run_chart("t,v\n" + "".join(f"{i},{i % 7}\n" for i in range(4000)), "--x", "t", "--y", "v")

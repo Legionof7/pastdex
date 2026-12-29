@@ -3,7 +3,8 @@
 
     python3 scripts/chart.py findings/<id>.md data.csv --x "year=Year" --y "depth=Depth (m)"
 
-It writes `viewer: data-plot` and `viewer_data.plot` into the entry. Run it again to replace the chart.
+It writes `viewer: data-plot` and `viewer_data.plot` into the entry, copies the CSV next to it, and records
+which columns were used, so the checker can rebuild the chart and compare. Run it again to replace the chart.
 Write each column as `column` or `column=Label for readers`.
 
     --y a --y b        two sets of points
@@ -22,10 +23,12 @@ import csv
 import json
 import math
 import re
+import shutil
 import sys
 from pathlib import Path
 
 MAX_POINTS = 1500
+MAX_LINE_ROWS = 20000
 MAX_SERIES = 6
 
 
@@ -96,6 +99,8 @@ def build(rows: list[dict[str, str]], a: argparse.Namespace) -> tuple[dict, list
         for r in rows:
             if group is not None and r[a.by].strip() != group:
                 continue
+            if len(wanted) > 1 and not (r[col] or "").strip():
+                continue
             x, y = number(r[x_col]), number(r[col])
             e = number(r[err]) if err else None
             if x is None or y is None or ("x" in a.log and x <= 0) or ("y" in a.log and y <= 0):
@@ -111,7 +116,7 @@ def build(rows: list[dict[str, str]], a: argparse.Namespace) -> tuple[dict, list
         if style == "line" or a.fold:
             pts.sort(key=lambda p: p[0])
         if style == "line" and not err:
-            pts = simplify(pts, a.log)
+            pts = simplify(pts[:: len(pts) // MAX_LINE_ROWS + 1], a.log) if len(pts) > MAX_LINE_ROWS else simplify(pts, a.log)
         if len(pts) > MAX_POINTS:
             total = len(pts)
             pts = [pts[round(i * (total - 1) / (MAX_POINTS - 1))] for i in range(MAX_POINTS)]
@@ -148,6 +153,45 @@ def build(rows: list[dict[str, str]], a: argparse.Namespace) -> tuple[dict, list
     return plot, notes
 
 
+def read_csv(path: Path) -> list[dict[str, str]]:
+    with path.open(newline="", encoding="utf-8-sig") as f:
+        rows = list(csv.DictReader(line for line in f if not line.startswith("#")))
+    if not rows:
+        raise SystemExit("The CSV has no rows under its header.")
+    return rows
+
+
+def recipe(a: argparse.Namespace, file: str) -> dict:
+    """The file and columns behind a chart, enough to build it again."""
+    out = {"file": file, "x": split(a.x)[0], "y": [split(c)[0] for c in a.y or []], "line": [split(c)[0] for c in a.line or []],
+           "err": a.err, "by": a.by, "log": a.log, "fold": a.fold}
+    return {k: v for k, v in out.items() if v}
+
+
+def rebuild(made_from: dict, path: Path) -> list[list[list[float]]]:
+    """Build the points again from the attached file. Used by check_finding.py."""
+    a = argparse.Namespace(**{k: made_from.get(k) for k in ("x", "y", "line", "err", "by", "fold")}, log=made_from.get("log") or "", flip="", band=None, y_label=None)
+    return [s["points"] for s in build(read_csv(path), a)[0]["series"]]
+
+
+def list_file(head: str, file: str) -> tuple[str, bool]:
+    """Add the CSV to reproduce.files, so readers can download it."""
+    if file in re.sub(r"^viewer_data:.*?(?=^\S|\Z)", "", head, flags=re.M | re.S):
+        return head, True
+    item = f"- path: {file}\n{{0}}  label: The numbers in the chart\n"
+    block = re.search(r"^reproduce:[^\n]*\n(?:(?:[ \t]+[^\n]*)?\n)*", head, re.M)
+    if not block:
+        return head + "reproduce:\n  files:\n    " + item.format("    "), True
+    m = re.search(r"^( +)files:[ \t]*(\[\])?[ \t]*(?:#[^\n]*)?\n( *)(- )?", block[0], re.M)
+    if not m:
+        return head, False
+    pad = m[3] if m[4] and not m[2] else m[1] + "  "
+    if not m[2] and not m[4] and len(m[3]) > len(m[1]):
+        return head, False
+    new = f"{m[1]}files:\n{pad}{item.format(pad)}" + (m[3] + (m[4] or ""))
+    return head[:block.start()] + block[0][:m.start()] + new + block[0][m.end():] + head[block.end():], True
+
+
 def as_yaml(plot: dict) -> str:
     dump = lambda v: json.dumps(v, ensure_ascii=False)
     out = ["  plot:"]
@@ -164,7 +208,7 @@ def as_yaml(plot: dict) -> str:
     return "\n".join(out) + "\n"
 
 
-def write_into(text: str, block: str) -> str:
+def write_into(text: str, block: str, file: str | None = None) -> tuple[str, bool]:
     """Put the chart into the front matter and leave every other line as it was."""
     m = re.match(r"---\n(.*?\n)---\n", text, re.S)
     if not m:
@@ -184,7 +228,8 @@ def write_into(text: str, block: str) -> str:
         head = head[:vd.start()] + "viewer_data:\n" + block + rest + head[vd.end():]
     else:
         head += "viewer_data:\n" + block
-    return "---\n" + head + "---\n" + text[m.end():]
+    head, listed = list_file(head, file) if file else (head, True)
+    return "---\n" + head + "---\n" + text[m.end():], listed
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -204,12 +249,24 @@ def main(argv: list[str] | None = None) -> int:
     a = p.parse_args(argv)
     if a.fold is not None and a.fold <= 0:
         p.error("--fold needs a period above 0")
-    with a.csv.open(newline="", encoding="utf-8-sig") as f:
-        rows = list(csv.DictReader(line for line in f if not line.startswith("#")))
-    if not rows:
-        raise SystemExit("The CSV has no rows under its header.")
-    plot, notes = build(rows, a)
-    a.entry.write_text(write_into(a.entry.read_text(encoding="utf-8"), as_yaml(plot)), encoding="utf-8")
+    plot, notes = build(read_csv(a.csv), a)
+    text = a.entry.read_text(encoding="utf-8")
+    file = None
+    if re.search(r"^location:\s*[\"']?withheld", text, re.M):
+        notes.append("This find is withheld, so the CSV was not attached. Never publish a file that gives the place away.")
+    else:
+        file = f"findings/code/{a.entry.stem}/{a.csv.name}"
+        home = a.entry.resolve().parent / "code" / a.entry.stem / a.csv.name
+        if home != a.csv.resolve():
+            if home.exists() and home.read_bytes() != a.csv.read_bytes():
+                raise SystemExit(f"{file} already exists and is different. Rename your CSV, or replace that file first.")
+            home.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(a.csv, home)
+        plot = {"made_from": recipe(a, file), **plot}
+    text, listed = write_into(text, as_yaml(plot), file)
+    a.entry.write_text(text, encoding="utf-8")
+    if not listed:
+        notes.append(f"Add {file} to `reproduce.files` yourself.")
     for s in plot["series"]:
         xs, ys = [q[0] for q in s["points"]], [q[1] for q in s["points"]]
         print(f"{s['label']}: {len(xs)} {s['style']}, x {min(xs)} to {max(xs)}, y {min(ys)} to {max(ys)}")
