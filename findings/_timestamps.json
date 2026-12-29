@@ -8,6 +8,10 @@
       "at": "2026-12-29T20:39:37Z",
       "sha": "db27653"
     },
+    "barnatt-stone-circle-catalogue-001": {
+      "at": "2026-12-29T20:46:48Z",
+      "sha": "d1f74c4"
+    },
     "beaune-grape-harvest-series-001": {
       "at": "2026-12-29T20:28:55Z",
       "sha": "50313e4"
@@ -92,6 +96,10 @@
       "at": "2026-12-29T20:39:57Z",
       "sha": "96b8612"
     },
+    "maya-royal-crownings-001": {
+      "at": "2026-12-29T20:46:33Z",
+      "sha": "7e0b5fc"
+    },
     "mul-apin-k16243-k11066-001": {
       "at": "2026-12-29T20:27:58Z",
       "sha": "8f9cd8f"
@@ -116,9 +124,17 @@
       "at": "2026-12-29T20:40:51Z",
       "sha": "772e6f9"
     },
+    "pompeii-large-palaestra-graffiti-001": {
+      "at": "2026-12-29T20:46:06Z",
+      "sha": "0f602e5"
+    },
     "roman-coin-hoards-001": {
       "at": "2026-12-29T20:41:04Z",
       "sha": "b941e5f"
+    },
+    "roman-dodecahedra-001": {
+      "at": "2026-12-29T20:46:41Z",
+      "sha": "3e8f1eb"
     },
     "rongorongo-tablets-h-p-q-g-k-001": {
       "at": "2026-12-29T20:39:49Z",
@@ -128,13 +144,25 @@
       "at": "2026-12-29T20:31:39Z",
       "sha": "9f89ad4"
     },
+    "samoa-southern-cook-islands-001": {
+      "at": "2026-12-29T20:46:13Z",
+      "sha": "66f5175"
+    },
     "shuanghuai-suichao-001": {
       "at": "2026-12-29T20:39:31Z",
       "sha": "5ae454f"
     },
+    "signbase-aurignacian-marks-001": {
+      "at": "2026-12-29T20:46:19Z",
+      "sha": "5750e20"
+    },
     "smith-and-the-devil-001": {
       "at": "2026-12-29T20:30:19Z",
       "sha": "38f516d"
+    },
+    "swainson-weather-folk-lore-001": {
+      "at": "2026-12-29T20:46:26Z",
+      "sha": "52e9706"
     },
     "taiping-yulan-001": {
       "at": "2026-12-29T20:39:43Z",
@@ -202,6 +230,13 @@
     "45": "/kyoto-cherry-blossom-calendar-record-001",
     "46": "/peking-man-police-report-001",
     "47": "/chinese-folk-songs-essen-001",
-    "48": "/indus-seal-inscriptions-001"
+    "48": "/indus-seal-inscriptions-001",
+    "49": "/barnatt-stone-circle-catalogue-001",
+    "50": "/roman-dodecahedra-001",
+    "51": "/maya-royal-crownings-001",
+    "52": "/swainson-weather-folk-lore-001",
+    "53": "/signbase-aurignacian-marks-001",
+    "54": "/samoa-southern-cook-islands-001",
+    "55": "/pompeii-large-palaestra-graffiti-001"
   }
 }
