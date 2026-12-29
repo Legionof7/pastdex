@@ -64,7 +64,7 @@ summary_rows:
   - label: "Specialist review"
     value: "None yet"
 viewer_data:
-  text_credit: "Hebrew letters: the will only, from S. D. Goitein's transcription (Princeton Geniza Project, CC BY-NC 4.0). Translated by Claude, an AI model, and not checked by a specialist."
+  text_credit: "Will transcribed by S. D. Goitein (Princeton Geniza Project, CC BY-NC 4.0). Translated by Claude, an AI model, and not checked by a specialist."
   highlights:   # first box: the list. Second box: the will
     - label: "Manṣūr b. al-Nāʾila, 14 dinars"
       boxes: [[5.5, 24.3, 42.6, 5.9], [70.5, 36.4, 19, 3.2]]
