@@ -264,6 +264,9 @@ def check_highlights(meta: dict[str, Any]) -> list[str]:
     credit = vdata.get("text_credit")
     if has_text and (not isinstance(credit, str) or not 1 <= len(credit.strip()) <= 300):
         errs.append("`viewer_data.text_credit` must say who read and who translated the text, and if that was an AI (up to 300 characters)")
+    source = vdata.get("text_label")
+    if source is not None and (not isinstance(source, str) or not 1 <= len(source.strip()) <= 30):
+        errs.append("`viewer_data.text_label` says what the text is from, in up to 30 characters, like `Will`")
     return errs
 
 

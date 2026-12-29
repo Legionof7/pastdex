@@ -2,7 +2,7 @@
 id: geniza-will-debt-list-001
 name: "T-S NS 325.8 and T-S NS J347"
 batch_count: null
-short_description: "A list of debts from medieval Cairo may belong to a torn will of 1219/20 that is catalogued separately"
+short_description: "A list of debts from medieval Cairo may belong to a torn will of 1219/20 CE that is catalogued separately"
 claim: "Candidate link, not a physical join: the debt list T-S NS 325.8, whose will is catalogued as not found, may belong with the will T-S NS J347 (1219/20 CE). Eight of the list's 11 entries appear in the same order in the will, and the five amounts that could be confirmed in the will's photograph agree. No specialist has checked it."
 claim_type: proposed link between two documents
 kind: document-match
@@ -65,52 +65,57 @@ summary_rows:
     value: "None yet"
 viewer_data:
   text_credit: "Will transcribed by S. D. Goitein (Princeton Geniza Project, CC BY-NC 4.0). Translated by Claude, an AI model, and not checked by a specialist."
-  highlights:   # first box: the list. Second box: the will
+  text_label: "Will"
+  highlights:   # label: the debt on the list. text: what survives of it in the will. First box: the list. Second box: the will
     - label: "Manṣūr b. al-Nāʾila, 14 dinars"
       boxes: [[5.5, 24.3, 42.6, 5.9], [70.5, 36.4, 19, 3.2]]
-      text: "אלנאילה עינא ארבעה עשר דינ"
+      text: "[...] אלנאילה עינא ארבעה עשר דינ"
       translation: "…al-Nāʾila, gold, fourteen dinars"
       note: "The list corrects 24 to 14, and the will has 14."
-    - label: "Futūḥ, amount torn away"
+    - label: "Futūḥ al-Qalyūbī, 6 dinars"
       boxes: [[19.8, 30.4, 27.9, 6], [62.6, 35.4, 7.9, 3.1]]
-      text: "וענד פתוח בן"
+      text: "וענד פתוח בן [...]"
       translation: "and owed by Futūḥ b. …"
-    - label: "Indian indigo, 28 dinars"
+      note: "The rest of the name and the amount are lost in the will."
+    - label: "Abū l-Faraj b. al-Kabīna, Indian indigo, 28 dinars and a fraction"
       boxes: [[5.3, 36, 42.3, 7.3], [63.2, 37.7, 17, 3.2]]
-      text: "ען תמן ניל הנדי תמאניה ועשרין"
-      translation: "for the price of Indian indigo, twenty-eight"
-    - label: "b. Duwayra (name torn away), 8 dinars"
+      text: "ען תמן ניל הנדי תמאניה ועשרין [...]"
+      translation: "for the price of Indian indigo, twenty-eight …"
+      note: "The debtor's name is lost in the will."
+    - label: "Abū l-Faraj b. Duwayra, 8 dinars"
       boxes: [[17.4, 44, 30.2, 6], [77.6, 40.5, 10.4, 2.6]]
-      text: "תמאניה דנא"
-      translation: "eight dinars"
-      note: "Matched by its position and amount only."
-    - label: "Sayyid al-Ahl al-Qāhirī, amount torn away"
+      text: "[...] תמאניה דנא"
+      translation: "…eight dinars"
+      note: "Only the amount survives in the will. Matched by its position and amount."
+    - label: "Sayyid al-Ahl al-Qāhirī, 80 dirhams"
       boxes: [[14.5, 50, 33, 6.7], [63.5, 39.2, 13.6, 2.9]]
-      text: "וענד סיד אלאהל אלקאהרי"
-      translation: "and owed by Sayyid al-Ahl al-Qāhirī"
-    - label: "Abū l-Ḥasan al-Qāhirī, 60 silver dirhams"
+      text: "וענד סיד אלאהל אלקאהרי [...]"
+      translation: "and owed by Sayyid al-Ahl al-Qāhirī …"
+      note: "The amount is lost in the will."
+    - label: "Abū l-Ḥasan al-Qāhirī, 60 dirhams"
       boxes: [[14.1, 57, 33.3, 7], [76.5, 43, 12.5, 2.5]]
-      text: "רי ורקא סתון דרהמא"
+      text: "[...]רי ורקא סתון דרהמא"
       translation: "…rī, silver, sixty dirhams"
       note: "Only the end of the name survives in the will."
-    - label: "Makārim al-Maḥallī, amount torn away"
+    - label: "Makārim al-Maḥallī, 40 dinars"
       boxes: [[8.2, 62.8, 39.2, 8.6], [64.4, 41.9, 11.6, 2.6]]
-      text: "וענד מכארם אלמחלי"
-      translation: "and owed by Makārim al-Maḥallī"
+      text: "וענד מכארם אלמחלי [...]"
+      translation: "and owed by Makārim al-Maḥallī …"
+      note: "The list corrects 60 to 40. The amount is lost in the will."
     - label: "Muʿammar al-Qalyūbī, 76 dinars"
       boxes: [[12.7, 70, 34.1, 6.9], [68.5, 45.1, 20.2, 3.1]]
-      text: "נמר אלקליובי עינא סתה וסבעין דינ"
+      text: "[...] נמר אלקליובי עינא סתה וסבעין דינ"
       translation: "…mr al-Qalyūbī, gold, seventy-six dinars"
       note: "The list corrects 80 to 76, and the will has 76."
-    - label: "Bahā b. Mufaḍḍal"
+    - label: "Bahā b. Mufaḍḍal, 26 dinars"
       boxes: [[7.5, 14.2, 39.7, 10.3], [63.5, 33.2, 6.7, 2.4]]
-      text: "ענד בהא"
+      text: "ענד בהא [...]"
       translation: "owed by Bahā…"
       note: "Goitein read this name in the will, but the word is damaged. Not counted as a match."
       doubtful: true
-    - label: "Mufaḍḍal or Dāwūd b. Abū Ghālib"
+    - label: "Mufaḍḍal b. Abū Ghālib, 3 dinars"
       boxes: [[9.6, 80, 36.8, 7.4], [73.8, 47, 14.8, 3.1]]
-      text: "דוד בן בו גאלב עינא תלתה דנא"
+      text: "[...] דוד בן בו גאלב עינא תלתה דנא"
       translation: "…Dāwūd (?) b. Abū Ghālib, gold, three dinars"
       note: "The list has Mufaḍḍal, but the will seems to read Dāwūd. Not counted as a match."
       doubtful: true
@@ -144,7 +149,7 @@ community_contact: null
 ---
 
 ## Plain-language summary
-A list of debts from medieval Cairo was catalogued with a note that the will it belonged to had not been found. A torn will from 1219/20, catalogued separately, has a very similar run of debts, so the two may concern the same person's estate.
+A list of debts from medieval Cairo was catalogued with a note that the will it belonged to had not been found. A torn will from 1219/20 CE, catalogued separately, has a very similar run of debts, so the two may concern the same person's estate.
 
 ## Introduction
 Both papers come from the Cairo Geniza, a synagogue store of worn-out writings, and are in Judaeo-Arabic (Arabic in Hebrew letters). [T-S NS 325.8](https://geniza.princeton.edu/en/documents/4287/) is an undated list of 11 debts owed to Abū l-Baqāʾ. The catalogue says it once accompanied his will. [T-S NS J347](https://geniza.princeton.edu/en/documents/4321/) is the left half of a will made in Fustat (Old Cairo).
@@ -177,6 +182,6 @@ Entry 5 is matched by its position and amount only. In entries 2 and 9 the will 
 - **Also not counted:** Goitein read entry 1's name, Bahā, in the will, but the word is damaged. Entry 10 was not found where expected.
 - **Testator:** the will does not clearly name Abū l-Baqāʾ. Goitein restored its damaged name as Abū l-Surūr.
 - **Other explanations:** two related people, or partners, could share debtors.
-- **Inference only:** the corrected figures could mean that the list was a draft for the will, which would date it to about 1219/20.
+- **Inference only:** the corrected figures could mean that the list was a draft for the will, which would date it to about 1219/20 CE.
 
 No specialist in Judaeo-Arabic has checked this, and AI readings of the photographs are not independent evidence. A specialist's comparison of both originals, with Goitein's vol. I, p. 264, would settle it.

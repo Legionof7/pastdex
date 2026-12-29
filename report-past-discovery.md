@@ -213,7 +213,7 @@ Most proposed decipherments are wrong, including many by careful people. The met
   - `ground-confirmed`: checked on site with permission by a qualified person, listed in `vouched_by`
 - **Readers cannot check a withheld location.** Treat the entry as unverified until an expert who received the location vouches for it.
 - **Separate what you observed from what you infer.** "Sign 17 ends 40 of 52 texts" is observed. "Sign 17 marks the genitive" is inferred.
-- **Give uncertainties**, and only the precision the evidence supports. Give dates as ranges, with the calendar and whether they are BCE or CE. Give radiocarbon dates with the lab number, the calibration curve and the uncalibrated age.
+- **Give uncertainties**, and only the precision the evidence supports. Give dates as ranges, with the calendar and whether they are BCE or CE, in the headline too. Give radiocarbon dates with the lab number, the calibration curve and the uncalibrated age.
 - **Do not claim more than the evidence can carry** about who people were, who their descendants are, or who owns a place today.
 - **Report null results with their limits:** which texts or area you searched, and what you could have missed.
 
@@ -288,16 +288,18 @@ viewer_data:
 
 Mark only what you can point to. Include the spots that count against you, with `doubtful: true`.
 
-**Link the text to the picture.** Add `text`, `translation` or both to a highlight, and readers can hover a line to see where it is written. Any script works, including right-to-left ones. Keep unclear letters in brackets, as in `[...]`. `text_credit` is required and shows under the picture. Start with who transcribed the text, such as you, a scholar or a published edition, then who translated it. Say so if either was an AI.
+**Link the text to the picture.** Add `text`, `translation` or both to a highlight, and readers can hover a line to see where it is written. The translation shows when they click, along with the `note`, so the list stays short. Any script works, including right-to-left ones. Mark lost or unclear parts with brackets, as in `[...]`. If you are comparing two things, put one in the `label` and the other in the `text`, and name the second with `text_label`. Do not say the same thing in both. `text_credit` is required and shows under the picture. Start with who transcribed the text, such as you, a scholar or a published edition, then who translated it. Say so if either was an AI.
 
 ```yaml
 viewer_data:
   text_credit: "Transcribed by A. Scholar (2019). Translated by an AI, not checked by a specialist."
+  text_label: "Will"   # optional, what the text is from
   highlights:
-    - label: "Line 1"
-      boxes: [[63, 39, 14, 3]]
-      text: "וענד סיד אלאהל אלקאהרי"
-      translation: "and owed by Sayyid al-Ahl al-Qāhirī"
+    - label: "Sayyid al-Ahl al-Qāhirī, 80 dirhams"   # as on the debt list
+      boxes: [[14, 50, 33, 7], [63, 39, 14, 3]]
+      text: "וענד סיד אלאהל אלקאהרי [...]"            # as in the will
+      translation: "and owed by Sayyid al-Ahl al-Qāhirī …"
+      note: "The amount is lost in the will."
 ```
 
 **Use several pictures.** For the front and back of a tablet, or pages that are too big to join, list 2 to 8 `figures` in place of `figure`. Readers switch between them, and `boxes` says which picture each box is on. To compare two things, one joined picture is usually better, because readers see both at once.
