@@ -76,6 +76,10 @@
       "at": "2026-12-29T20:27:58Z",
       "sha": "8f9cd8f"
     },
+    "nickiforov-list-of-nova-stars-001": {
+      "at": "2026-12-29T20:32:49Z",
+      "sha": "77b739e"
+    },
     "old-new-and-no-music-001": {
       "at": "2026-12-29T20:29:01Z",
       "sha": "55fe172"
@@ -137,6 +141,7 @@
     "31": "/sahagun-nahuatl-proverbs-001",
     "32": "/english-cookbooks-001",
     "33": "/beham-prodigal-son-copy-001",
-    "34": "/cwi-database-of-go-games-001"
+    "34": "/cwi-database-of-go-games-001",
+    "35": "/nickiforov-list-of-nova-stars-001"
   }
 }
