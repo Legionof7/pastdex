@@ -1,5 +1,9 @@
 {
   "findings": {
+    "antikythera-mechanism-venus-001": {
+      "at": "2026-12-29T20:54:20Z",
+      "sha": "3610d26"
+    },
     "arabian-nights-jullanar-001": {
       "at": "2026-12-29T20:28:04Z",
       "sha": "b5b82ee"
@@ -261,6 +265,7 @@
     "39": "/taiping-yulan-001",
     "40": "/bamboo-annals-double-dawn-001",
     "41": "/shuanghuai-suichao-001",
+    "42": "/antikythera-mechanism-venus-001",
     "43": "/oracle-bone-text-join-search-001",
     "44": "/roman-coin-hoards-001",
     "45": "/kyoto-cherry-blossom-calendar-record-001",
