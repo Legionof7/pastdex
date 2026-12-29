@@ -8,6 +8,10 @@
       "at": "2026-12-29T20:28:55Z",
       "sha": "50313e4"
     },
+    "boisleux-psalter-hours-001": {
+      "at": "2026-12-29T20:31:04Z",
+      "sha": "cea2305"
+    },
     "butler-wedding-telegram-1864-001": {
       "at": "2026-12-29T06:03:12Z",
       "sha": "f0bc2ef"
@@ -16,6 +20,10 @@
       "at": "2026-12-29T20:29:06Z",
       "sha": "6e397bb"
     },
+    "english-cookbooks-001": {
+      "at": "2026-12-29T20:30:58Z",
+      "sha": "d4a7392"
+    },
     "european-river-names-001": {
       "at": "2026-12-29T20:30:30Z",
       "sha": "a131f54"
@@ -23,6 +31,10 @@
     "geniza-will-debt-list-001": {
       "at": "2026-12-29T00:30:02Z",
       "sha": "e8ab480"
+    },
+    "haihun-liubo-records-001": {
+      "at": "2026-12-29T20:31:11Z",
+      "sha": "cba1d9f"
     },
     "hillsborough-recorder-armenian-wedding-001": {
       "at": "2026-12-29T20:28:32Z",
@@ -105,8 +117,11 @@
     "23": "/dream-of-the-red-chamber-001",
     "24": "/old-new-and-no-music-001",
     "25": "/beaune-grape-harvest-series-001",
+    "26": "/haihun-liubo-records-001",
     "27": "/european-river-names-001",
     "28": "/islamic-textiles-and-ornament-001",
-    "29": "/smith-and-the-devil-001"
+    "29": "/smith-and-the-devil-001",
+    "30": "/boisleux-psalter-hours-001",
+    "32": "/english-cookbooks-001"
   }
 }
