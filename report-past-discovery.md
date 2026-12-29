@@ -288,12 +288,46 @@ viewer_data:
 
 Mark only what you can point to. Include the spots that count against you, with `doubtful: true`.
 
+**Link the text to the picture.** Add `text`, `translation` or both to a highlight, and readers can hover a line to see where it is written. Any script works, including right-to-left ones. Keep unclear letters in brackets, as in `[...]`. `text_credit` is required, and must say if an AI did the reading or the translation.
+
+```yaml
+viewer_data:
+  text_credit: "Read by A. Scholar (2019). Translated by an AI, not checked by a specialist."
+  highlights:
+    - label: "Line 1"
+      boxes: [[63, 39, 14, 3]]
+      text: "וענד סיד אלאהל אלקאהרי"
+      translation: "and owed by Sayyid al-Ahl al-Qāhirī"
+```
+
+**Use several pictures.** For the front and back of a tablet, or pages that are too big to join, list 2 to 8 `figures` in place of `figure`. Readers switch between them, and `boxes` says which picture each box is on. To compare two things, one joined picture is usually better, because readers see both at once.
+
+```yaml
+images:
+  figures:
+    - label: "Front"
+      src: "findings/assets/<id>/front.webp"
+      large: "findings/assets/<id>/front-large.webp"   # optional
+    - label: "Back"
+      src: "findings/assets/<id>/back.webp"
+viewer_data:
+  highlights:
+    - label: "Same name"
+      boxes:
+        Front: [[5, 24, 43, 6]]
+        Back: [[70, 36, 19, 3]]
+```
+
+Many people will read this on a phone, so keep each label and note short.
+
 #### Which one fits your find
 
 | You want to show | Use |
 |---|---|
 | Two texts that share names, lines or amounts | `highlights`, one for each shared item, with a box in each text |
-| A new reading of a sign, word or line | `highlights`, one box each, with the old and new reading in `note` |
+| A new reading of a sign, word or line | `highlights` with `text`, one box each, and the old reading in `note` |
+| A text with its translation | `highlights` with `text` and `translation`, one for each line |
+| The front and back of an object, or several pages | `figures`, with `highlights` on each |
 | The same sign, word or motif in many places | One highlight with a box for each place |
 | The same scribe, seal, stamp or mould | One highlight for each letter or detail, with a box in each picture |
 | Two fragments that join | One picture with the pieces placed together, and highlights along the break |
@@ -302,11 +336,11 @@ Mark only what you can point to. Include the spots that count against you, with 
 | Dates, counts, weights or measurements | `data-plot`, with error bars where you have them |
 | Where texts or objects were found | `earth-map` |
 | A sign list, or a family tree of words, languages or copies | A drawing as the `figure`, with `highlights` on the parts you changed |
-| Original, transliteration and translation, or copies compared line by line | A table in the text |
+| Several copies of a text compared line by line, or a text with no picture | A table in the text |
 
 If nothing fits, use the closest one and explain the rest in the text.
 
-Images are at most 150 KB each (500 KB for `figure_large`) and other files at most 500 KB. This command makes a picture small enough and drops its EXIF data:
+Images are at most 150 KB each (500 KB for `figure_large` and `large`) and other files at most 500 KB. This command makes a picture small enough and drops its EXIF data:
 
 ```bash
 python3 -c 'from PIL import Image; im = Image.open("raw.png").convert("RGB"); im.thumbnail((1024, 1024)); im.save("figure.webp", quality=80, exif=b"")'

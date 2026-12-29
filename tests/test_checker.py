@@ -318,6 +318,30 @@ class CheckerTests(unittest.TestCase):
         self.assertFails("exceeds 500 KB", page)
         self.assertIn("500 KB limit", checker.check_hygiene([large])[0])
 
+    def test_several_pictures_with_linked_text(self):
+        folder = "findings/assets/crater/"
+        for name in ("front.webp", "back.webp", "front-large.webp"):
+            self.attach(name, b"RIFF", slug="crater", folder="assets")
+        front, back = dict(label="Front", src=folder + "front.webp", large=folder + "front-large.webp"), dict(label="Back", src=folder + "back.webp")
+        mark = dict(label="Line 1", boxes={"Front": [[1, 1, 5, 5]], "Back": [[2, 2, 5, 5]]}, text="שלום", translation="Peace")
+
+        def entry(figures=(front, back), credit="Read and translated by A. Scholar", images=None, **more):
+            return dict(viewer="figure", images=images or dict(figures=list(figures)), viewer_data=dict(highlights=[{**mark, **more}], text_credit=credit))
+        page = self.write("crater", **entry())
+        self.assertPasses()
+        one = dict(figure=folder + "front.webp")
+        for fields, text in [
+            (entry(figures=[front]), "list of 2 to"), (entry(figures=[front, dict(back, label="Front")]), "different `label`"),
+            (entry(figures=[front, dict(src=folder + "back.webp")]), "needs a `label`"), (entry(figures=[front, dict(label="Back")]), "needs `label` and `src`"),
+            (entry(figures=[front, dict(back, src=folder + "gone.webp")]), "not found"), (entry(figures=[front, dict(back, large=folder + "back.webp")]), "must end in"),
+            (entry(images=dict(figures=[front, back], **one)), "not both"), (entry(boxes=[[1, 1, 5, 5]]), "says which one"),
+            (entry(boxes={"Side": [[1, 1, 5, 5]]}), "no picture is labelled Side"), (entry(boxes={"Front": [[90, 1, 50, 5]]}), "outside the picture"),
+            (entry(images=one), "needs `boxes`"), (entry(credit=None), "`viewer_data.text_credit` must say"), (entry(text=5), "`text` is text"),
+            ({**entry(), **self.GAP}, "picture"),
+        ]:
+            self.write("crater", **fields)
+            self.assertFails(text, page)
+
     def test_gaps_hide_the_owner_and_the_sale(self):
         self.write("crater", **self.GAP, identifiers=["Museum 123"])
         self.assertFails("`identifiers` must be empty")

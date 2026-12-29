@@ -142,9 +142,10 @@ VIEWER_REQUIRED_FIELDS: dict[str, list[str]] = {
     "figure": [],
     "sketch": ["sketch"],
 }
+MAX_FIGURES = 8
 MAX_HIGHLIGHTS = 40
 PICTURE_VIEWERS = {"satellite-cutout", "before-after", "figure"}
-PICTURE_FIELDS = ("cutout", "cutouts", "figure", "figure_large", "before", "after")
+PICTURE_FIELDS = ("cutout", "cutouts", "figure", "figure_large", "figures", "before", "after")
 
 
 def finite_number(value: Any) -> bool:
@@ -179,34 +180,74 @@ def check_plot_series(series: list[Any], rel: str, prefix: str) -> list[str]:
     return errs
 
 
+def check_figures(meta: dict[str, Any]) -> list[str]:
+    """`images.figures` holds several pictures, each with a `label` that `boxes` can name."""
+    images = meta.get("images") if isinstance(meta.get("images"), dict) else {}
+    figures = images.get("figures")
+    if figures is None:
+        return []
+    if images.get("figure") or images.get("figure_large"):
+        return ["use `images.figure` for one picture or `images.figures` for several, not both"]
+    if not isinstance(figures, list) or not 2 <= len(figures) <= MAX_FIGURES:
+        return [f"`images.figures` must be a list of 2 to {MAX_FIGURES} pictures"]
+    errs: list[str] = []
+    labels: list[str] = []
+    for n, figure in enumerate(figures):
+        where = f"`images.figures[{n}]`"
+        if not isinstance(figure, dict) or set(figure) - {"label", "src", "large"} or not str(figure.get("src") or "").strip():
+            errs.append(f"{where} needs `label` and `src`, and can have `large`")
+            continue
+        label = figure.get("label")
+        if not isinstance(label, str) or not 1 <= len(label.strip()) <= 30:
+            errs.append(f"{where} needs a `label` of up to 30 characters, such as Front")
+        else:
+            labels.append(label.strip())
+    if len(set(labels)) != len(labels):
+        errs.append("`images.figures`: each picture needs a different `label`")
+    return errs
+
+
 def check_highlights(meta: dict[str, Any]) -> list[str]:
-    """`viewer_data.highlights` puts hoverable boxes on `images.figure`: [left, top, width, height] in percent of the picture."""
+    """`viewer_data.highlights` puts hoverable boxes on a figure: [left, top, width, height] in percent of the picture."""
     vdata = meta.get("viewer_data") if isinstance(meta.get("viewer_data"), dict) else {}
     highlights = vdata.get("highlights")
     if highlights is None:
         return []
     images = meta.get("images") if isinstance(meta.get("images"), dict) else {}
-    if not images.get("figure") or str(meta.get("viewer") or "") != "figure":
-        return ["`viewer_data.highlights` needs `viewer: figure` and a picture in `images.figure`"]
+    figures = images.get("figures") if isinstance(images.get("figures"), list) else []
+    if not (images.get("figure") or figures) or str(meta.get("viewer") or "") != "figure":
+        return ["`viewer_data.highlights` needs `viewer: figure` and a picture in `images.figure` or `images.figures`"]
     if not isinstance(highlights, list) or not 1 <= len(highlights) <= MAX_HIGHLIGHTS:
         return [f"`viewer_data.highlights` must be a list of 1 to {MAX_HIGHLIGHTS} highlights"]
+    names = [str(f.get("label") or "").strip() for f in figures if isinstance(f, dict)]
     errs: list[str] = []
     sizes: list[float] = []
+    has_text = False
     for n, mark in enumerate(highlights):
         where = f"`viewer_data.highlights[{n}]`"
-        label = mark.get("label") if isinstance(mark, dict) else None
+        if not isinstance(mark, dict):
+            mark = {}
+        label = mark.get("label")
         if not isinstance(label, str) or not 1 <= len(label.strip()) <= 100:
             errs.append(f"{where} needs a `label` of up to 100 characters")
-        if isinstance(mark, dict):
-            note = mark.get("note", "")
-            if not isinstance(note, str) or len(note) > 300:
-                errs.append(f"{where}: `note` is text of up to 300 characters")
-            if not isinstance(mark.get("doubtful", False), bool):
-                errs.append(f"{where}: `doubtful` is `true` or `false`")
-            extra = sorted(map(str, set(mark) - {"label", "boxes", "note", "doubtful"}))
-            if extra:
-                errs.append(f"{where}: unknown field(s) {', '.join(extra)}. Use `label`, `boxes`, `note` and `doubtful`")
-        boxes = mark.get("boxes") if isinstance(mark, dict) else None
+        for field in ("note", "text", "translation"):
+            if not isinstance(mark.get(field, ""), str) or len(mark.get(field, "")) > 300:
+                errs.append(f"{where}: `{field}` is text of up to 300 characters")
+        has_text = has_text or bool(mark.get("text") or mark.get("translation"))
+        if not isinstance(mark.get("doubtful", False), bool):
+            errs.append(f"{where}: `doubtful` is `true` or `false`")
+        extra = sorted(map(str, set(mark) - {"label", "boxes", "text", "translation", "note", "doubtful"}))
+        if extra:
+            errs.append(f"{where}: unknown field(s) {', '.join(extra)}. Use `label`, `boxes`, `text`, `translation`, `note` and `doubtful`")
+        boxes = mark.get("boxes")
+        if figures:
+            if not isinstance(boxes, dict) or not boxes or not all(isinstance(b, list) and b for b in boxes.values()):
+                errs.append(f"{where}: with several pictures, `boxes` says which one, like `Front: [[left, top, width, height]]`")
+                continue
+            unknown = [str(k) for k in boxes if str(k).strip() not in names]
+            if unknown:
+                errs.append(f"{where}: no picture is labelled {', '.join(unknown)}. The labels are {', '.join(names)}")
+            boxes = [box for group in boxes.values() for box in group]
         if not isinstance(boxes, list) or not 1 <= len(boxes) <= 12:
             errs.append(f"{where} needs `boxes`, a list of 1 to 12 boxes like [left, top, width, height]")
             continue
@@ -220,6 +261,9 @@ def check_highlights(meta: dict[str, Any]) -> list[str]:
                 errs.append(f"{where}: a box goes outside the picture. The numbers are percentages from 0 to 100")
     if sizes and max(sizes) <= 1:
         errs.append("`viewer_data.highlights`: boxes are percentages from 0 to 100, not fractions from 0 to 1")
+    credit = vdata.get("text_credit")
+    if has_text and (not isinstance(credit, str) or not 1 <= len(credit.strip()) <= 300):
+        errs.append("`viewer_data.text_credit` must say who read and who translated the text, and if that was an AI (up to 300 characters)")
     return errs
 
 
@@ -906,7 +950,7 @@ def main() -> int:
             hard_errors.append(f"`{rel}`: `short_description` is {len(sdesc)} chars (keep <= 120 chars)")
 
         location_problems = check_location(meta)
-        for problem in (*location_problems, *check_topic(meta), *check_subjects(meta), *check_categories(meta), *check_status(meta), *check_observed_dates(meta), *check_highlights(meta), *past_rules.check_entry(meta)):
+        for problem in (*location_problems, *check_topic(meta), *check_subjects(meta), *check_categories(meta), *check_status(meta), *check_observed_dates(meta), *check_figures(meta), *check_highlights(meta), *past_rules.check_entry(meta)):
             hard_errors.append(f"`{rel}`: {problem}")
         withheld = is_withheld(meta)
 
@@ -931,17 +975,22 @@ def main() -> int:
                     if ref:
                         img_refs.append((f"images.cutouts[{idx}]", ref))
 
-        large_ref = str(images.get("figure_large") or "").strip()
-        if large_ref:
+        figures = [f for f in images.get("figures") or [] if isinstance(f, dict)] if isinstance(images.get("figures"), list) else []
+        img_refs += [(f"images.figures[{n}].src", str(f["src"]).strip()) for n, f in enumerate(figures) if f.get("src")]
+        large_refs = [("images.figure_large", images.get("figure_large"))] + [(f"images.figures[{n}].large", f.get("large")) for n, f in enumerate(figures)]
+        for large_label, large_ref in large_refs:
+            large_ref = str(large_ref or "").strip()
+            if not large_ref:
+                continue
             large_path = (REPO_ROOT / large_ref.lstrip("./")).resolve()
             if not vdata.get("highlights"):
-                hard_errors.append(f"`{rel}`: `images.figure_large` is only used with `viewer_data.highlights`")
+                hard_errors.append(f"`{rel}`: `{large_label}` is only used with `viewer_data.highlights`")
             if not large_path.stem.endswith("-large") or large_path.suffix.lower() not in ALLOWED_IMAGE_EXTS:
-                hard_errors.append(f"`{rel}`: the `images.figure_large` filename must end in `-large.webp`, `.jpg` or `.png`")
+                hard_errors.append(f"`{rel}`: the `{large_label}` filename must end in `-large.webp`, `.jpg` or `.png`")
             elif not large_path.is_relative_to(REPO_ROOT) or not large_path.is_file():
-                hard_errors.append(f"`{rel}`: referenced `images.figure_large` file `{large_ref}` not found in repo")
+                hard_errors.append(f"`{rel}`: referenced `{large_label}` file `{large_ref}` not found in repo")
             elif large_path.stat().st_size > MAX_FILE_BYTES:
-                hard_errors.append(f"`{rel}`: `images.figure_large` exceeds 500 KB")
+                hard_errors.append(f"`{rel}`: `{large_label}` exceeds 500 KB")
 
         for img_label, img_ref in img_refs:
             if not img_ref.startswith(("http://", "https://")):
@@ -1005,7 +1054,7 @@ def main() -> int:
                 )
             else:
                 missing = [k for k in VIEWER_REQUIRED_FIELDS[viewer] if vdata.get(k) is None and meta.get(k) is None]
-                if viewer == "figure" and not (images.get("figure") or vdata.get("figure_image")):
+                if viewer == "figure" and not (images.get("figure") or images.get("figures") or vdata.get("figure_image")):
                     missing.append("images.figure")
                 if viewer == "before-after":
                     missing += [f"images.{k}" for k in ("before", "after") if not images.get(k)]

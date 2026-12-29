@@ -17,7 +17,7 @@ from typing import Any
 
 PROVENANCE = ("documented", "gap", "no-object")
 PICTURE_EXTS = {".webp", ".jpg", ".jpeg", ".png", ".svg", ".gif", ".avif", ".tif", ".tiff", ".pdf"}
-PICTURE_FIELDS = ("cutout", "cutouts", "figure", "figure_large", "before", "after")
+PICTURE_FIELDS = ("cutout", "cutouts", "figure", "figure_large", "figures", "before", "after")
 PICTURE_RE = re.compile(
     r"!\[[^\]\n]*\]\(|!\[[^\]\n]*\]\[|<img\b|data:image/|https?://\S+\.(?:png|jpe?g|webp|gif|tiff?|svg|avif)\b", re.IGNORECASE)
 SALE_RE = re.compile(

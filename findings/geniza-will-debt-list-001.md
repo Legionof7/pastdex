@@ -64,33 +64,54 @@ summary_rows:
   - label: "Specialist review"
     value: "None yet"
 viewer_data:
+  text_credit: "Hebrew letters: the will only, from S. D. Goitein's transcription (Princeton Geniza Project, CC BY-NC 4.0). Translated by Claude, an AI model, and not checked by a specialist."
   highlights:   # first box: the list. Second box: the will
     - label: "Manṣūr b. al-Nāʾila, 14 dinars"
       boxes: [[5.5, 24.3, 42.6, 5.9], [70.5, 36.4, 19, 3.2]]
+      text: "אלנאילה עינא ארבעה עשר דינ"
+      translation: "…al-Nāʾila, gold, fourteen dinars"
       note: "The list corrects 24 to 14, and the will has 14."
     - label: "Futūḥ, amount torn away"
       boxes: [[19.8, 30.4, 27.9, 6], [62.6, 35.4, 7.9, 3.1]]
+      text: "וענד פתוח בן"
+      translation: "and owed by Futūḥ b. …"
     - label: "Indian indigo, 28 dinars"
       boxes: [[5.3, 36, 42.3, 7.3], [63.2, 37.7, 17, 3.2]]
+      text: "ען תמן ניל הנדי תמאניה ועשרין"
+      translation: "for the price of Indian indigo, twenty-eight"
     - label: "b. Duwayra (name torn away), 8 dinars"
       boxes: [[17.4, 44, 30.2, 6], [77.6, 40.5, 10.4, 2.6]]
+      text: "תמאניה דנא"
+      translation: "eight dinars"
       note: "Matched by its position and amount only."
     - label: "Sayyid al-Ahl al-Qāhirī, amount torn away"
       boxes: [[14.5, 50, 33, 6.7], [63.5, 39.2, 13.6, 2.9]]
+      text: "וענד סיד אלאהל אלקאהרי"
+      translation: "and owed by Sayyid al-Ahl al-Qāhirī"
     - label: "Abū l-Ḥasan al-Qāhirī, 60 silver dirhams"
       boxes: [[14.1, 57, 33.3, 7], [76.5, 43, 12.5, 2.5]]
+      text: "רי ורקא סתון דרהמא"
+      translation: "…rī, silver, sixty dirhams"
       note: "Only the end of the name survives in the will."
     - label: "Makārim al-Maḥallī, amount torn away"
       boxes: [[8.2, 62.8, 39.2, 8.6], [64.4, 41.9, 11.6, 2.6]]
+      text: "וענד מכארם אלמחלי"
+      translation: "and owed by Makārim al-Maḥallī"
     - label: "Muʿammar al-Qalyūbī, 76 dinars"
       boxes: [[12.7, 70, 34.1, 6.9], [68.5, 45.1, 20.2, 3.1]]
+      text: "נמר אלקליובי עינא סתה וסבעין דינ"
+      translation: "…mr al-Qalyūbī, gold, seventy-six dinars"
       note: "The list corrects 80 to 76, and the will has 76."
     - label: "Bahā b. Mufaḍḍal"
       boxes: [[7.5, 14.2, 39.7, 10.3], [63.5, 33.2, 6.7, 2.4]]
+      text: "ענד בהא"
+      translation: "owed by Bahā…"
       note: "Goitein read this name in the will, but the word is damaged. Not counted as a match."
       doubtful: true
     - label: "Mufaḍḍal or Dāwūd b. Abū Ghālib"
       boxes: [[9.6, 80, 36.8, 7.4], [73.8, 47, 14.8, 3.1]]
+      text: "דוד בן בו גאלב עינא תלתה דנא"
+      translation: "…Dāwūd (?) b. Abū Ghālib, gold, three dinars"
       note: "The list has Mufaḍḍal, but the will seems to read Dāwūd. Not counted as a match."
       doubtful: true
 reproduce:

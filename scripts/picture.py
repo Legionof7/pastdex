@@ -9,7 +9,7 @@ Two helpers for pictures in a finding. Needs Pillow (`pip install pillow`) and, 
   python3 scripts/picture.py boxes findings/<id>.md
       Draws the entry's `viewer_data.highlights` on its picture, with a ruler in percent, so you can see if each box is in the
       right place. Add `--zoom 0 20 50 30` (left, top, width, height in percent) to look closer. The result goes to your
-      temporary folder, not into the repository.
+      temporary folder, not into the repository. With several pictures, there is one result for each.
 """
 from __future__ import annotations
 
@@ -60,14 +60,22 @@ def join(paths: list[str], labels: list[str], out: str, height: int) -> pathlib.
     return target
 
 
-def boxes(finding: str, zoom: list[float] | None) -> pathlib.Path:
+def boxes(finding: str, zoom: list[float] | None) -> list[pathlib.Path]:
     import yaml
 
     meta = yaml.safe_load(pathlib.Path(finding).read_text(encoding="utf-8").split("---", 2)[1])
     images = meta.get("images") or {}
-    figure = images.get("figure_large") or images.get("figure")
-    if not figure:
-        sys.exit("The finding has no `images.figure`")
+    figures = [(f["label"].strip(), f.get("large") or f["src"]) for f in images.get("figures") or []]
+    if not figures and images.get("figure"):
+        figures = [("", images.get("figure_large") or images["figure"])]
+    if not figures:
+        sys.exit("The finding has no `images.figure` or `images.figures`")
+    highlights = (meta.get("viewer_data") or {}).get("highlights") or []
+    return [draw_boxes(label, figure, highlights, zoom, f"{pathlib.Path(finding).stem}-boxes{f'-{n + 1}' if label else ''}.png")
+            for n, (label, figure) in enumerate(figures)]
+
+
+def draw_boxes(label: str, figure: str, highlights: list, zoom: list[float] | None, name: str) -> pathlib.Path:
     im = Image.open(ROOT / figure).convert("RGB")
     left, top, width, height = zoom or (0, 0, 100, 100)
     im = im.crop(tuple(round(v) for v in (left * im.width / 100, top * im.height / 100,
@@ -84,12 +92,15 @@ def boxes(finding: str, zoom: list[float] | None) -> pathlib.Path:
         if top <= v <= top + height:
             draw.line([at(left, v), at(left + width, v)], fill="#ffffff", width=1)
             draw.text((3, at(left, v)[1] + 2), str(v), font=font, fill="#ffffff", stroke_width=2, stroke_fill="#000000")
-    for n, mark in enumerate((meta.get("viewer_data") or {}).get("highlights") or []):
+    for n, mark in enumerate(highlights):
         colour = COLOURS[n % len(COLOURS)]
-        for x, y, w, h in mark["boxes"]:
+        found = mark["boxes"]
+        if isinstance(found, dict):
+            found = next((v for k, v in found.items() if str(k).strip() == label), [])
+        for x, y, w, h in found:
             draw.rectangle([at(x, y), at(x + w, y + h)], outline=colour, width=3)
             draw.text((at(x, y)[0] + 5, at(x, y)[1] + 2), str(n + 1), font=font, fill=colour, stroke_width=2, stroke_fill="#000000")
-    target = pathlib.Path(tempfile.gettempdir()) / f"{pathlib.Path(finding).stem}-boxes.png"
+    target = pathlib.Path(tempfile.gettempdir()) / name
     im.save(target)
     return target
 
@@ -106,7 +117,8 @@ def main() -> None:
     two.add_argument("finding")
     two.add_argument("--zoom", nargs=4, type=float, metavar=("LEFT", "TOP", "WIDTH", "HEIGHT"))
     args = ap.parse_args()
-    print(join(args.pictures, args.labels, args.out, args.height) if args.command == "join" else boxes(args.finding, args.zoom))
+    made = [join(args.pictures, args.labels, args.out, args.height)] if args.command == "join" else boxes(args.finding, args.zoom)
+    print(*made, sep="\n")
 
 
 if __name__ == "__main__":

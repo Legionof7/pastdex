@@ -77,6 +77,10 @@ images:
   width_m: null            # Ground width of the cutout in metres, for pictures of a site
   figure: null
   figure_caption: null
+  # figures:               # Instead of `figure`, for 2 to 8 separate pictures. Readers switch between them
+  #   - label: "Front"
+  #     src: "findings/assets/example-finding-001/front.webp"
+  #     large: "findings/assets/example-finding-001/front-large.webp"   # optional
   # figure_large: null     # Optional sharper copy of the figure for zooming into highlights, <= 500 KB, name ends in -large.webp
 
 # Withheld locations only: the site draws an illustration from these rounded facts.
