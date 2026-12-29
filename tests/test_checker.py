@@ -1,5 +1,7 @@
 import io
 import sys
+import re
+import shlex
 import tempfile
 import unittest
 from contextlib import redirect_stdout
@@ -114,6 +116,66 @@ class ChartCommandTests(unittest.TestCase):
             root, entry = self.linked(d, "location: withheld\n")
             self.assertNotIn("made_from", entry.read_text())
             self.assertFalse((root / "findings/code").exists())
+
+    def guide(self):
+        return next(Path(checker.REPO_ROOT).glob("report-*-discovery.md")).read_text(encoding="utf-8")
+
+    def test_the_guides_own_chart_example_works(self):
+        text = self.guide().split("#### A. A chart")[1]
+        data = re.search(r"```csv\n(.*?)```", text, re.S)[1]
+        command = shlex.split(re.search(r"```bash\npython3 scripts/chart.py (.*?)\n```", text, re.S)[1])
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "findings").mkdir()
+            entry = root / "findings" / "a.md"
+            entry.write_text("---\nid: a\nviewer: figure\n---\n")
+            (root / "data.csv").write_text(data)
+            with redirect_stdout(io.StringIO()):
+                chart.main([str(entry), str(root / "data.csv"), *command[2:]])
+            self.assertEqual(self.problems(root, entry)[0], [])
+
+    def test_the_guides_own_examples_are_valid(self):
+        text = self.guide().split("### Make the graphic")[1].split("#### Check the graphic")[0]
+        shown = set()
+        for block in re.findall(r"```yaml\n(.*?)```", text, re.S):
+            meta = yaml.safe_load(block)
+            data = meta.get("viewer_data") or {}
+            shown.add(meta.get("viewer"))
+            for field, x, y in (("earth_map", "lon", "lat"), ("sky_map", "ra", "dec")):
+                if field in data:
+                    self.assertEqual(checker.check_map(data[field], x, y), [])
+        for viewer in shown - {None}:
+            self.assertIn(viewer, getattr(checker, "VALID_VIEWERS", None) or checker.VIEWER_REQUIRED_FIELDS)
+
+    def test_map_with_other_field_names_is_rejected(self):
+        self.assertIn("spelled that way", checker.check_map({"points": [{"ra_deg": 1, "dec_deg": 2}]}, "ra", "dec")[0])
+        self.assertTrue(checker.check_map({"footprints": [{"lat_min": 1}]}, "lon", "lat"))
+        self.assertTrue(checker.check_map({}, "lon", "lat"))
+        self.assertTrue(checker.check_map(None, "lon", "lat"))
+
+    def test_new_charts_need_a_file(self):
+        plot = {"series": []}
+        for date, wrong in (("2026-12-31", False), ("2027-01-01", True), (None, False), ("YYYY-MM-DD", False)):
+            self.assertEqual(bool(checker.check_chart_source({"id": "a", "known_check": {"date": date}}, plot)[0]), wrong, date)
+        self.assertTrue(checker.check_chart_source({"id": "a", "parent": "p", "date": "2027-02-01"}, plot)[0])
+        self.assertEqual(checker.check_chart_source({"id": "a", "known_check": {"date": "2027-02-01"}}, plot, hidden=True)[0], [])
+
+    def test_chart_on_a_follow_up(self):
+        for place, linked in (("public", True), ("withheld", False)):
+            with tempfile.TemporaryDirectory() as d:
+                root = Path(d)
+                (root / "findings/followups/p").mkdir(parents=True)
+                (root / "findings/p.md").write_text(f"---\nid: p\nlocation: {place}\n---\n")
+                entry = root / "findings/followups/p/s.md"
+                entry.write_text("---\nparent: p\nid: s\n---\n")
+                (root / "d.csv").write_text("t,v\n1,2\n2,4\n")
+                with redirect_stdout(io.StringIO()):
+                    chart.main([str(entry), str(root / "d.csv"), "--x", "t", "--y", "v"])
+                self.assertNotIn("viewer:", entry.read_text())
+                self.assertEqual((root / "findings/followups/p/code/s/d.csv").is_file(), linked)
+                self.assertEqual("made_from" in entry.read_text(), linked)
+                if linked:
+                    self.assertEqual(self.problems(root, entry)[0], [])
 
     def test_says_when_it_thins_or_drops(self):
         meta, _, out = self.run_chart("t,v\n" + "".join(f"{i},{i % 7}\n" for i in range(4000)), "--x", "t", "--y", "v")

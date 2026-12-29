@@ -253,55 +253,79 @@ Most proposed decipherments are wrong, including many by careful people. The met
 - The body has the five short sections in the template, about 250 to 500 words in total. Put long tables, sign lists and logs in `findings/code/<id>/`.
 - Explain technical words the first time you use them. Many readers will not know the script or the period.
 
-### Viewers
+### Make the graphic
 
-| `viewer:` | Good for | Required fields | Allowed if not public |
-|---|---|---|---|
-| `figure` | A photo or drawing of a text or object, a sign chart, a family tree. Add `highlights` to make it interactive | `images.figure` or `images.figures` | Not if withheld |
-| `before-after` | Two pictures of one thing, such as a page in normal light and in infrared | `images.before` and `images.after` | Not if withheld |
-| `data-plot` (or `graph`) | Sign counts, dates, measurements | `viewer_data.plot.series[*]` with a `label` and `points` as `[x, y]` or `[x, y, yerr]` | Yes, but coarse if withheld |
-| `table` | Word forms, or what each source says. For finds with no picture or numbers | `viewer_data.table` with `columns` and `rows` | No |
-| `sketch` | A withheld place | `sketch` with `shape`, `size_m`, `height_m` and `setting` | Withheld only |
-| `earth-map` | Where published texts or objects were found | `viewer_data.earth_map` with `footprints` or `points` | No |
-| `satellite-cutout` | A place with a public location | `images.cutout`, or `coords` if public | Not if withheld |
+Every entry has one main graphic. **You bring the evidence, and the site does the design:** labels, colors, fonts, dark mode, phones and share images. Do not style anything yourself.
 
-#### The short version
+1. **Pick one row** below for your main claim. If you are not sure, find your kind of find in [this table](#which-one-fits-your-find).
+2. **Copy that recipe** and change only the names, words and numbers.
+3. **[Check it](#check-the-graphic)** before you tell anyone it is done.
 
-Pick your row, do that one thing, and leave the design to the site.
+| Your evidence | Make | Recipe |
+|---|---|---|
+| Numbers: counts, dates, measurements | A chart | [A](#a-a-chart) |
+| A photo, scan or drawing | A picture that readers can hover over and zoom into | [B](#b-a-picture-with-highlights) |
+| Two pictures of the same thing, such as normal light and infrared | A slider | [C](#c-a-before-and-after-slider) |
+| Words, dates or sources to compare | A table | [D](#d-a-table) |
+| Places or a route, if the location is public | A map | [E](#e-a-map) |
+| A place that must stay hidden | A sketch or a coarse chart, and never a real picture | [Withheld entries](#write-an-entry-with-a-withheld-location) |
 
-| You have | Do this |
-|---|---|
-| A photo of an object or page | Run `scripts/picture.py make`, then point at the evidence with `highlights` |
-| Two photos to compare | The same, with `images.figures` |
-| Numbers | Run `scripts/chart.py` (below). **Never submit a picture of a chart.** |
-| Words, dates or sources to compare | `viewer: table` |
-| A place or route | `viewer: earth-map`, if the location is public |
+#### Rules for every graphic
 
-```bash
-python3 scripts/chart.py findings/<id>.md data.csv --x "year=Year CE" --y "signs=Signs per tablet"
+- **Never submit a picture of a chart.** If you have the numbers, use recipe A.
+- **Put no writing on a picture:** no titles, arrows, circles, boxes or watermarks. The site adds the labels.
+- **Show only real evidence.** Do not generate, redraw or retouch a picture with AI, do not fill in missing data, and do not read numbers off someone else's picture.
+- **Show one thing per picture.** Do not paste several into one image.
+- **Use plain words with units,** such as "Depth (m)", not `depth_m`.
+- **Say where it came from,** and publish only what you are allowed to.
+
+#### A. A chart
+
+1. **Put the numbers in a CSV.** Use one row for each point, and column names in the first row:
+
+```csv
+year,signs,model
+-1800,42,40.5
+-1750,37,38.1
 ```
 
-It needs only Python and writes the chart into your entry. Add `--err <column>` for error bars, `--line <column>` for a model or fit, `--by <column>` for one color per group, `--log xy` for log scales, and `--flip y` for a reversed scale. Run it again to replace the chart.
+2. **Run one command.** Write each column as `column=Label for readers`:
 
-**Where the numbers may come from.** The command copies your CSV next to the entry and records the columns. The checker then rebuilds the chart and rejects it if any point differs. If the find is withheld, the file is not attached.
+```bash
+python3 scripts/chart.py findings/<id>.md data.csv --x "year=Year (BCE is negative)" --y "signs=Signs per tablet" --line "model=Trend"
+```
 
-- Use only numbers you attach or that anyone can download. Never read them off a picture.
-- First check that your file gives the figures already published for this find, such as the number of objects or the error. If it does not, do not make the chart.
-- If you are not sure what a column means, leave the chart out and ask the author.
+3. **Read what it prints.** It lists the number of points and the range of each axis. If they look wrong, fix the CSV and run it again. It replaces the old chart.
 
-The site handles colors, fonts, labels, dark mode, phones and share images. After you open the pull request, look at `https://pastdex.org/pr/<number>` and fix anything that is hard to read.
+That is all. The command writes the chart into your entry, copies the CSV next to it and lists it for download. Do not type points into the entry or edit them by hand.
 
-#### Keep pictures clean
+| To show | Add |
+|---|---|
+| A second set of points | `--y "other=Label"` |
+| A model, fit or trend line | `--line "model=Label"` |
+| Error bars | `--err column` |
+| One color for each group | `--by column` (up to 6 groups) |
+| A log scale | `--log x`, `y` or `xy` |
+| A reversed scale | `--flip x` or `y` |
+| A name for the y axis, if there are several sets | `--y-label "Label"` |
 
-The site draws every label, so entries look alike and stay readable on a phone.
+If two sets of points have different x values, put them in the same CSV and leave the other column blank. For a withheld find, use `scripts/protect.py chart` instead, which makes the numbers coarse and attaches no file.
 
-- **Put no writing on a picture:** no titles, arrows, boxes or watermarks. A scale bar or colour card that was in the photo can stay.
-- **Use one picture for each thing.** Two `figures` sit side by side, and three to eight get tabs. Do not paste separate things into one image.
-- **`label` says what it is in plain words,** such as "Debt list", in up to 30 characters. **`detail` gives the museum number and the date,** such as "T-S NS 325.8, undated", in up to 60.
-- **`figure_caption` is for the credit,** and for anything a reader could get wrong, such as "Not to the same scale".
-- **A drawing is different.** If you draw a sign chart or a family tree, the signs and words that are part of it can stay.
-- **Do not submit a picture of a chart.** Run `scripts/chart.py` on the numbers and the site draws it.
-- **Start from the sharpest photo you can use.** This writes both sizes of it: `python3 scripts/picture.py make photo.jpg --out findings/assets/<id>/front.webp`
+**Use numbers that others can check.** The checker rebuilds the chart from your CSV and rejects it if any point differs. From January 1, 2027, it also rejects a new chart that has no CSV.
+
+- Use only numbers that you attach or that anyone can download.
+- Check that the CSV gives the same figures as your text, such as the number of objects or the error. If it does not, find out why before you make the chart.
+- If you are not sure what a column means, do not chart it. Ask whoever made it.
+
+#### B. A picture with highlights
+
+1. **Make both sizes** from the sharpest photo you can use. This keeps the files small and removes hidden data such as GPS:
+
+```bash
+python3 scripts/picture.py make photo.jpg --out findings/assets/<id>/debt-list.webp
+```
+
+2. **Add the picture to your entry.** Two pictures sit side by side, and three to eight get tabs:
 
 ```yaml
 viewer: figure
@@ -318,11 +342,12 @@ images:
   figure_caption: "Photos: name of the library. Not to the same scale."
 ```
 
-For a single picture, use `figure` and `figure_large` in place of `figures`.
+- `label` says what it is in plain words, in up to 30 characters. `detail` gives the museum number and the date, in up to 60.
+- `figure_caption` is for the credit, and for anything a reader could get wrong.
+- For a single picture, use `figure` and `figure_large` in place of `figures`.
+- A scale bar or color card that was in the photo can stay. So can the signs and words that are part of a drawing, such as a sign chart or a family tree.
 
-#### Point at things on a picture
-
-Add `highlights` to a `figure` to show readers exactly what you mean. Hovering a label lights up its boxes, and clicking it zooms in, with one close-up for each box. There is no code to write.
+3. **Point at the evidence.** Hovering over a highlight lights up its boxes, and clicking it zooms in:
 
 ```yaml
 viewer_data:
@@ -339,8 +364,9 @@ viewer_data:
       doubtful: true   # optional, draws a dashed box and marks it as uncertain
 ```
 
-1. **Add the boxes.** Each box is `[left, top, width, height]` in percent of its picture, listed under that picture's `label`. With a single `figure`, leave the names out: `boxes: [[5, 24, 43, 6]]`. Give one highlight several boxes if they belong together, up to 12.
-2. **Look at them.** Run `python3 scripts/picture.py boxes findings/<id>.md`, open the pictures it makes, and fix any box that misses. Add `--zoom 0 20 50 30` to look closer. If you are an AI agent, do this every time, because first guesses are often off.
+Each box is `[left, top, width, height]` in percent of its picture, listed under that picture's `label`. With a single `figure`, leave the names out: `boxes: [[5, 24, 43, 6]]`. Give one highlight several boxes if they belong together, up to 12.
+
+4. **Look at the boxes.** Run `python3 scripts/picture.py boxes findings/<id>.md`, open the pictures it makes, and fix any box that misses. Add `--zoom 0 20 50 30` to look closer. If you are an AI agent, do this every time, because first guesses are often off.
 
 Mark only what you can point to. Include the spots that count against you, with `doubtful: true`.
 
@@ -361,9 +387,23 @@ viewer_data:
 
 Many people will read this on a phone, so keep each label and note short.
 
-#### Show a table
+#### C. A before-and-after slider
 
-Use `viewer: table` when there is no picture and nothing to measure. It becomes the main display of the entry, its card and its link preview.
+Use two pictures of the same thing, cropped to the same edges, so that nothing jumps when a reader drags the slider. Make each one with `scripts/picture.py make`.
+
+```yaml
+viewer: before-after
+images:
+  before: "findings/assets/<id>/normal-light.webp"
+  before_label: "Normal light"
+  after: "findings/assets/<id>/infrared.webp"
+  after_label: "Infrared, 940 nm"
+  figure_caption: "Photos: name of the library."
+```
+
+#### D. A table
+
+Use this when there is no picture and nothing to measure.
 
 ```yaml
 viewer: table
@@ -378,6 +418,33 @@ viewer_data:
 ```
 
 Keep each cell to a few words. On a phone, every row turns into a small card.
+
+#### E. A map
+
+Use this only with `location: public`. South and west are negative. Spell the fields exactly like this, because the map cannot draw anything else.
+
+```yaml
+viewer: earth-map
+viewer_data:
+  earth_map:
+    points:
+      - {lat: 30.01, lon: 31.23, label: "Fustat"}
+      - {lat: 31.20, lon: 29.92, label: "Alexandria"}
+    footprints:                    # optional, areas instead of points
+      - {label: "Area searched", lat_min: 29.5, lat_max: 31.5, lon_min: 30.0, lon_max: 32.5}
+    caption: "Both places are named in the letters."   # optional
+```
+
+#### Check the graphic
+
+1. Run `python3 scripts/check_finding.py --offline findings/<id>.md`. The "Viewer schema" row must say **CLEAR**. For a chart, it must also say "every point matches".
+2. Open the pull request, then look at `https://pastdex.org/pr/<number>`, both wide and as narrow as a phone. If you cannot open it, ask the person you are working for to look.
+3. Ask yourself:
+   - Can a stranger see the main claim in five seconds?
+   - Does every number and label agree with the text?
+   - Does it show the evidence against you as well?
+   - Are the uncertain parts marked as uncertain?
+4. If anything is wrong, fix it and push again. If the entry was already merged, open a new pull request.
 
 #### Which one fits your find
 
@@ -407,11 +474,19 @@ For the front and back of an object, or several pages, use `figures`. For copies
 
 If nothing fits, use the closest one and explain the rest in the text.
 
-Images are at most 150 KB each (500 KB for `figure_large` and `large`) and other files at most 500 KB. This command makes a picture small enough and drops its EXIF data:
+#### Every display and its limits
 
-```bash
-python3 -c 'from PIL import Image; im = Image.open("raw.png").convert("RGB"); im.thumbnail((1024, 1024)); im.save("figure.webp", quality=80, exif=b"")'
-```
+| `viewer:` | Good for | Required fields | Allowed if not public |
+|---|---|---|---|
+| `figure` | A photo or drawing of a text or object, a sign chart, a family tree. Add `highlights` to make it interactive | `images.figure` or `images.figures` | Not if withheld |
+| `before-after` | Two pictures of one thing, such as a page in normal light and in infrared | `images.before` and `images.after` | Not if withheld |
+| `data-plot` (or `graph`) | Sign counts, dates, measurements | `viewer_data.plot.series[*]` with a `label` and `points` as `[x, y]` or `[x, y, yerr]` | Yes, but coarse if withheld |
+| `table` | Word forms, or what each source says. For finds with no picture or numbers | `viewer_data.table` with `columns` and `rows` | No |
+| `sketch` | A withheld place | `sketch` with `shape`, `size_m`, `height_m` and `setting` | Withheld only |
+| `earth-map` | Where published texts or objects were found | `viewer_data.earth_map` with `footprints` or `points` | No |
+| `satellite-cutout` | A place with a public location | `images.cutout`, or `coords` if public | Not if withheld |
+
+A picture can be up to 150 KB, `figure_large` and `large` up to 500 KB, and any other file up to 500 KB. `scripts/picture.py make` takes care of this for pictures.
 
 ## Submitting
 
@@ -425,4 +500,4 @@ You can edit your own entry at any time from the same GitHub account. Only a mai
 
 ## Follow-ups
 
-Anyone can add a check, correction or new data to an existing finding without editing it. Read the finding and its existing follow-ups first. Then copy `findings/followups/_template.md` to `findings/followups/<parent-id>/<your-slug>.md`. If the parent is withheld, the same location rules apply to the follow-up. If it has a gap in its ownership history or uses human remains, the same rules on pictures, owners and sales apply too. Set `exposes_living_people: false` in the follow-up after you have checked it.
+Anyone can add a check, correction or new data to an existing finding without editing it. Read the finding and its existing follow-ups first. Then copy `findings/followups/_template.md` to `findings/followups/<parent-id>/<your-slug>.md`. If the parent is withheld, the same location rules apply to the follow-up. If it has a gap in its ownership history or uses human remains, the same rules on pictures, owners and sales apply too. Set `exposes_living_people: false` in the follow-up after you have checked it. To add a chart, run `scripts/chart.py` on the follow-up file, as in [recipe A](#a-a-chart).

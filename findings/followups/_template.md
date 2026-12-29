@@ -25,17 +25,9 @@ repo: https://github.com/org/repo
 #       label: Independent check of the source texts
 #   data_inputs: "CDLI transliterations, 2026-11-01"
 
-# Strongly encouraged when you have visual evidence: interactive graph rendered as the left-hand thumbnail on the follow-up card (tap to open full-size modal; same schema as viewer_data.plot)
-# plot:
-#   mode: timeseries
-#   x_label: Position in the text
-#   y_label: Number of times the sign appears
-#   series:
-#     - label: Sign 17
-#       color: "#1d4ed8"
-#       style: points
-#       points:
-#         - [1, 40]
+# Strongly encouraged when you have numbers: an interactive chart, shown on the follow-up card. Put the numbers in a CSV and run
+#   python3 scripts/chart.py findings/followups/<parent-id>/<slug>.md data.csv --x "column=Label" --y "column=Label"
+# It fills in viewer_data.plot and attaches the CSV for you. Do not type the points in by hand, or submit a picture of a chart
 
 # Strongly encouraged when you have imaging/figures: image cutout(s) and/or figure rendered as the left-hand thumbnail on the follow-up card (tap to open full-size modal; same schema as main finding `images:`)
 # Save local images under findings/followups/<parent-id>/assets/<slug>/ (WebP/JPEG/PNG/SVG, <= 150 KB each)

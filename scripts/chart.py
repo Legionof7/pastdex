@@ -5,6 +5,7 @@
 
 It writes `viewer: data-plot` and `viewer_data.plot` into the entry, copies the CSV next to it, and records
 which columns were used, so the checker can rebuild the chart and compare. Run it again to replace the chart.
+It works the same way on a follow-up (`findings/followups/<parent-id>/<slug>.md`).
 Write each column as `column` or `column=Label for readers`.
 
     --y a --y b        two sets of points
@@ -208,13 +209,16 @@ def as_yaml(plot: dict) -> str:
     return "\n".join(out) + "\n"
 
 
-def write_into(text: str, block: str, file: str | None = None) -> tuple[str, bool]:
+def write_into(text: str, block: str, file: str | None = None, followup: bool = False) -> tuple[str, bool]:
     """Put the chart into the front matter and leave every other line as it was."""
     m = re.match(r"---\n(.*?\n)---\n", text, re.S)
     if not m:
         raise SystemExit("The entry needs front matter between two --- lines.")
     head = m[1]
-    if re.search(r"^viewer:.*$", head, re.M):
+    if followup:
+        if re.search(r"^plot:", head, re.M):
+            raise SystemExit("Remove the old `plot:` block from the follow-up first, then run this again.")
+    elif re.search(r"^viewer:.*$", head, re.M):
         head = re.sub(r"^viewer:.*$", "viewer: data-plot", head, count=1, flags=re.M)
     else:
         head += "viewer: data-plot\n"
@@ -252,18 +256,23 @@ def main(argv: list[str] | None = None) -> int:
     plot, notes = build(read_csv(a.csv), a)
     text = a.entry.read_text(encoding="utf-8")
     file = None
-    if re.search(r"^location:\s*[\"']?withheld", text, re.M):
+    folder = a.entry.resolve().parent
+    followup = folder.parent.name == "followups"
+    parent = folder.parent.parent / f"{folder.name}.md"
+    if followup and not parent.is_file():
+        raise SystemExit(f"There is no finding called {folder.name}. Save the follow-up under findings/followups/<parent-id>/.")
+    if any(re.search(r"^location:\s*[\"']?withheld", t, re.M) for t in (text, parent.read_text(encoding="utf-8") if followup else "")):
         notes.append("This find is withheld, so the CSV was not attached. Never publish a file that gives the place away.")
     else:
-        file = f"findings/code/{a.entry.stem}/{a.csv.name}"
-        home = a.entry.resolve().parent / "code" / a.entry.stem / a.csv.name
+        file = (f"findings/followups/{folder.name}" if followup else "findings") + f"/code/{a.entry.stem}/{a.csv.name}"
+        home = folder / "code" / a.entry.stem / a.csv.name
         if home != a.csv.resolve():
             if home.exists() and home.read_bytes() != a.csv.read_bytes():
                 raise SystemExit(f"{file} already exists and is different. Rename your CSV, or replace that file first.")
             home.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(a.csv, home)
         plot = {"made_from": recipe(a, file), **plot}
-    text, listed = write_into(text, as_yaml(plot), file)
+    text, listed = write_into(text, as_yaml(plot), file, followup)
     a.entry.write_text(text, encoding="utf-8")
     if not listed:
         notes.append(f"Add {file} to `reproduce.files` yourself.")
