@@ -16,7 +16,20 @@ Every finding sets `location:` to one of three values.
 
 `withheld` is required for unrecorded objects, inscriptions still in the field, and anything that would lead someone to an unrecorded site, burial, wreck or hoard. Use it whenever you are unsure.
 
-Objects that are for sale, or that may have been looted, do not belong here. [report-past-discovery.md](report-past-discovery.md) says how to check where an object came from.
+## Rules for objects and people
+
+Every entry answers these, and the checker blocks it if an answer is missing. The rules are in [scripts/past_rules.py](scripts/past_rules.py).
+
+| Field | Says | Rule |
+|---|---|---|
+| `provenance:` | Where the object came from: `documented`, `gap` or `no-object` | With a `gap`, the entry cannot have pictures, inventory numbers, the owner's name or sale details, and the site shows a warning |
+| `human_remains:` | Whether the claim uses human remains or ancient DNA | If so, no pictures, and `community_contact` must name who was consulted |
+| `exposes_living_people:` | Whether it accuses or gives private facts about anyone who could still be alive | Must be `false`, in follow-ups too |
+| `tested_on:` | The texts kept aside to test a claim about a script | Required for `topic: scripts` and any decipherment |
+
+The checker cannot recognise an owner's name or tell whether a person is alive. Keeping those out is up to you.
+
+Objects that are for sale, or that look looted, do not belong here. Neither do entries that deny documented atrocities, or that use a find to argue who owns land today. [report-past-discovery.md](report-past-discovery.md) explains each rule.
 
 **Everything in a pull request is public straight away, including its earlier commits.** Remove coordinates before you commit, not after. If you push one by mistake, tell a maintainer, because deleting it in a later commit leaves it in the history.
 

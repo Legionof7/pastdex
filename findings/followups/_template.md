@@ -1,6 +1,7 @@
 ---
 # Follow-up template for an existing Pastdex finding.
 # If the parent finding is `location: withheld`, the same rules apply here: no coordinates in the text, images or files.
+# If the parent has `provenance: gap` or `human_remains: true`, no pictures. With a gap, no owner's name or sale details either.
 # Save as: findings/followups/<parent-id>/<slug>.md
 # Never edit someone else's parent finding; add a follow-up instead.
 
@@ -10,6 +11,7 @@ title: Concise headline of your follow-up, audit, or refinement
 kind: follow-up                             # Required: follow-up | correction (use 'correction' if refuting or correcting a claim)
 author: Your Name (@your-github-handle)     # Required: name and GitHub handle (used for edit ownership)
 date: YYYY-MM-DD                            # Required: UTC date of follow-up
+exposes_living_people: null                 # Required: set to false after checking that nothing here accuses or exposes anyone who could still be alive
 summary: One or two sentences summarizing the concrete result, data checked, and conclusion (24-280 chars).
 
 # Optional: link to external repo, notebook, or paper with full reproduction

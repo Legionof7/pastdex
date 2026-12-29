@@ -31,7 +31,9 @@ class CheckerTests(unittest.TestCase):
     def write(self, slug, body="", **fields):
         path = self.findings / f"{slug}.md"
         meta = dict(id=slug, kind="re-dating", discoverer="@demo", claim="Test", short_description="Test",
-                    categories=["documents"], topic="history", subjects=["Inscriptions"], location="public", coords=dict(lat_deg=LAT, lon_deg=LON))
+                    categories=["documents"], topic="history", subjects=["Inscriptions"], location="public", coords=dict(lat_deg=LAT, lon_deg=LON),
+                    provenance="documented", provenance_note="In a city museum since 1911, from a recorded excavation",
+                    human_remains=False, exposes_living_people=False)
         meta.update(fields)
         path.write_text("---\n" + yaml.safe_dump(meta) + "---\n" + body)
         return path
@@ -217,6 +219,93 @@ class CheckerTests(unittest.TestCase):
         self.assertEqual(len({row[0].casefold() for row in terms.values()}), len(terms))
         for row in terms.values():
             self.assertTrue(all(b in terms for b in row[1]), row)
+
+    GAP = dict(provenance="gap", provenance_note="Nothing is recorded about it before 1998")
+
+    def test_history_questions_must_be_answered(self):
+        for fields, text in [
+            (dict(provenance=None), "`provenance` must be"), (dict(provenance="fine"), "`provenance` must be"),
+            (dict(provenance=["gap"]), "`provenance` must be"),
+            (dict(provenance_note=None), "who holds the object"), (dict(provenance_note="unknown"), "who holds the object"),
+            (dict(provenance="gap", provenance_note=""), "what is missing"),
+            (dict(provenance="no-object", topic="objects"), "cannot be used with `topic: objects`"),
+            (dict(provenance="no-object", provenance_note="", topic="texts"), "why there is no object"),
+            (dict(human_remains=None), "`human_remains` must be"), (dict(human_remains="no idea"), "`human_remains` must be"),
+            (dict(human_remains=True), "needs `community_contact`"),
+            (dict(human_remains=True, community_contact="We asked the national museum"), "needs `community_contact`"),
+            (dict(claim="Ancient DNA shows a match"), "mentions human remains"),
+            (dict(subjects=["Human remains"]) if "Human remains" in checker.SUBJECT_NAMES else dict(kind="mummy"), "human remains"),
+            (dict(exposes_living_people=None), "must be `false`"), (dict(exposes_living_people=True), "must be `false`"),
+            (dict(exposes_living_people="false"), "must be `false`"),
+            (dict(topic="scripts"), "`tested_on` must name"), (dict(topic="scripts", tested_on="yes"), "`tested_on` must name"),
+            (dict(claim="A decipherment of the disc"), "`tested_on` must name"),
+            (dict(kind="sign-value"), "`tested_on` must name"),
+        ]:
+            self.write("crater", **fields)
+            self.assertFails(text)
+
+    def test_answered_history_questions_pass(self):
+        for fields in [
+            dict(provenance="no-object", provenance_note=None),
+            self.GAP,
+            dict(human_remains=True, community_contact="National heritage office agreed, 2026-12-01"),
+            dict(claim="Text on a mummy label", human_remains_note="The claim is only about the wooden label",
+                 location_reason="The label is in the museum"),
+            dict(claim="An oracle bone with a new date"),
+            dict(topic="scripts", tested_on="12 tablets kept aside, 7 of them explained"),
+            dict(topic="scripts", tested_on="No reading claimed, only counts of signs"),
+        ]:
+            self.write("crater", **fields)
+            self.assertPasses()
+
+    def test_no_pictures_of_gaps_or_remains(self):
+        remains = dict(human_remains=True, community_contact="National heritage office agreed, 2026-12-01")
+        for base in (self.GAP, remains):
+            for fields, body in [
+                (dict(images=dict(figure="https://example.org/a")), ""), (dict(viewer="figure"), ""),
+                (dict(viewer_data=dict(before_image="x")), ""),
+                ({}, "![Front](https://example.org/a)"), ({}, "See https://example.org/photo.jpg"), ({}, "<img src=x>"),
+            ]:
+                self.write("crater", body, **{**base, **fields})
+                self.assertFails("picture")
+            page = self.write("crater", **base)
+            photo = self.attach("photo.webp", b"RIFF", slug="crater", folder="assets")
+            self.assertFails("pictures cannot be attached", photo)
+            self.assertFails("pictures cannot be attached", page)
+            photo.unlink()
+            self.assertPasses()
+        self.write("crater", "![Front](https://example.org/a)")
+        self.assertPasses()
+
+    def test_gaps_hide_the_owner_and_the_sale(self):
+        self.write("crater", **self.GAP, identifiers=["Museum 123"])
+        self.assertFails("`identifiers` must be empty")
+        for secret in ("Sold at auction in 2004", "It was lot 212", "Asking price unknown", "It cost $5,000", "Listed on eBay"):
+            self.write("crater", secret, **self.GAP)
+            result, out = self.check()
+            self.assertEqual(result, 1)
+            self.assertIn("looks like sale details", out)
+            self.assertNotIn(secret, out)
+        page = self.write("crater", "A lot of signs. The price of grain is on line 4.", **self.GAP)
+        self.assertPasses()
+        self.attach("notes.txt", "Sold at auction", slug="crater")
+        self.assertFails("looks like sale details", page)
+        self.write("crater", "Bought at auction by the museum in 1911")
+        self.assertPasses()
+
+    def test_followups_follow_the_same_rules(self):
+        self.write("crater", **self.GAP)
+        folder = self.findings / "followups" / "crater"
+        folder.mkdir(parents=True)
+        meta = dict(parent="crater", id="again", title="A second look at it", kind="follow-up", author="Demo (@demo)",
+                    date="2026-12-20", summary="Checked the signs again on all twelve lines and found the same count.", exposes_living_people=False)
+        def followup(body="", **fields):
+            (folder / "again.md").write_text("---\n" + yaml.safe_dump({**meta, **fields}) + "---\n" + body)
+            return folder / "again.md"
+        self.assertPasses(followup())
+        self.assertFails("cannot show or link to a picture", followup("![Front](https://example.org/a)"))
+        self.assertFails("looks like sale details", followup("It was sold at auction"))
+        self.assertFails("`exposes_living_people` must be `false`", followup(exposes_living_people=None))
 
     def test_location_none(self):
         base = dict(kind="word-origin", topic="languages", location="none", coords=None)

@@ -28,6 +28,25 @@ region: null               # Required if withheld: a country or broad region
 # location_reason: ""      # Needed if a public or none entry mentions a tomb, temple or similar: why nothing needs protecting
 # location_commitment: ""  # Optional if withheld: hash from scripts/commit_location.py, to prove later that you knew the place
 
+# Where the object came from. Required
+# documented: it has a known history since 1970 or earlier, or comes from a recorded, legal excavation
+# gap:        part of its history is missing. No pictures, inventory numbers, owner's name or sale details anywhere in the entry
+# no-object:  the claim is not about an object, such as a word origin or an event
+provenance: null
+provenance_note: ""        # documented: who holds it, since when, where it was found. gap: what is missing
+
+human_remains: null        # Required. true if the claim uses human remains or ancient DNA. Then no pictures, and
+                           # community_contact must name who you consulted, what they said and the date
+# human_remains_note: ""   # Needed if the entry mentions remains but does not use them: why
+# community_contact: ""    # e.g. "Name of the community or authority, agreed to publication, YYYY-MM-DD"
+
+# Required. Set to false only after checking that the entry does not accuse or give private facts about anyone who could still
+# be alive (born in the last 110 years, if you do not know). Researchers you cite and people who agreed to be named are fine
+exposes_living_people: null
+
+# tested_on: ""            # Required for scripts and decipherments: the texts you kept aside to test the claim, and how many of
+                           # them it explained, e.g. "14 tablets kept aside, 9 explained". If you claim no reading, say so
+
 # For co-authors, include each GitHub handle inline so every author gets credit:
 #   discoverer: "Alice Smith (@alice), Bob Jones (@bob)"
 discoverer: "Your Name (@github-handle)"

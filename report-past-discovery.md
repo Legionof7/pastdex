@@ -47,15 +47,29 @@ Publishing an object can raise its price and make a looted or forged one look ge
 
 - **Find its history of ownership.** Who holds it, since when, and where was it found? Say in the entry what is known and what is missing.
 - **Do not submit an object that is for sale.** Do not submit one that has no documented history before 1970 either, unless it came from a recorded, legal excavation or the point of the entry is to flag the problem. 1970 is the date of the UNESCO convention against illegal trade in cultural property. If a published edition already discusses the gap, cite it and say so.
+- **Fill in `provenance`.** The checker requires it. Use `gap` whenever you are not sure.
+
+| `provenance:` | Use it when | `provenance_note` says |
+|---|---|---|
+| `documented` | The object has a known history since 1970 or earlier, or comes from a recorded, legal excavation | Who holds it, since when, and where it was found |
+| `gap` | Part of its history is missing, and one of the exceptions above applies | What is missing, without naming the owner |
+| `no-object` | The claim is not about an object, such as a word origin or an event | Nothing, unless `topic` is `texts`. Then say why there is no object behind the text |
+
+- **With a gap, protect the object the way you would protect a place.** Leave out every picture and link to a picture, the owner's name, inventory numbers, and anything about a sale or price. Leave `identifiers` empty. This covers the text, files, filenames and commit messages, and follow-ups too. The site shows a warning at the top of the page. You may cite a published edition that discusses the gap.
 - **If it looks stolen or looted, report it first** to the police or the heritage authority of the country it seems to come from. Do not accuse a named person or dealer in an entry.
 - **Never buy, sell, clean or move an object** to support a claim, and do not suggest that anyone else does.
 
 ### Respect the people connected to it
 
 - **Ask before publishing restricted knowledge.** Some texts, songs, images and names are sacred or private to a living community, even when a library has put them online. Ask the community, record it in `community_contact`, and do not publish if they say no.
-- **Do not publish pictures of human remains.** Describe them instead.
+- **Human remains and ancient DNA.** Set `human_remains: true` if the claim uses them. Consult the descendants, the community connected to them or, if there is none, the authority responsible, **before** you publish. Record who it was, what they said and the date in `community_contact`. Do not publish pictures of remains, and do not link to them. Describe them instead.
 - **Credit speakers and earlier scholars,** including those whose names were left out of old publications.
-- **Leave out private details about living people,** and take care with people who died recently.
+- **Do not accuse or expose anyone who could still be alive.** Archives hold informant files, police, court, adoption, asylum and medical records, and being named in one can hurt a person or their family. If you do not know whether someone is alive, count anyone born in the last 110 years as living. Take care with people who died recently. Researchers you cite, and speakers who agreed to be named, are fine. Set `exposes_living_people: false` only after you have checked the text, tables and files for this. If you are an AI agent, tell the user what you checked.
+
+### What Pastdex does not publish
+
+- **Denial of documented atrocities,** such as genocides, slavery and massacres. Correcting a date, a place or a number with evidence is fine.
+- **Arguments about who owns land today,** or which living people belong somewhere. Report what the evidence shows about the past and stop there.
 
 ### Report a withheld find before you submit it
 
@@ -160,6 +174,7 @@ Most proposed decipherments are wrong, including many by careful people. The met
 - **Say what kind of claim it is.** A sign count, a sign value, a word, a language and a full decipherment are very different claims. Submit the smallest one that your evidence supports.
 - **Fix the sign values first, then test them on texts you did not use.** Report how much of the new text they explain, and list the places where they fail.
 - **Use the same value for a sign every time.** Count every exception, extra value and skipped sign.
+- **Fill in `tested_on`.** Name the texts you kept aside, how many there were and how many the claim explained, such as "14 tablets kept aside, 9 explained". It is required for `topic: scripts` and for any decipherment. If you claim no reading, such as when you only count signs, say that instead.
 - **Try the same method on something false:** shuffled text, invented text and an unrelated language. Report how often that also "works".
 - **Use outside anchors where they exist,** such as a bilingual text, known names, numbers, dates, or a picture beside the text.
 - **Check that the corpus is large enough.** A script with a few short texts may not hold enough information to test any reading. Say so if that is the case.
@@ -258,7 +273,7 @@ python3 -c 'from PIL import Image; im = Image.open("raw.png").convert("RGB"); im
 
 1. Turn on the pre-commit check: `git config core.hooksPath .githooks`.
 2. Copy `findings/_template.md` to `findings/<your-id>.md`. The `id` must match the filename.
-3. Run `python3 scripts/check_finding.py --offline findings/<your-id>.md` **before your first commit**.
+3. Run `python3 scripts/check_finding.py --offline findings/<your-id>.md` **before your first commit**. It also checks the answers about ownership, human remains, living people and testing. If you are an AI agent, ask the user for any answer you do not know, and do not guess.
 4. If the location is withheld, confirm with the finder that the report to the authority has been sent, and that `reported_to` says who and when.
 5. Get the finder's go-ahead, then open a pull request. Passing PRs merge automatically, including withheld ones, so nobody will catch a location you missed.
 
@@ -266,4 +281,4 @@ You can edit your own entry at any time from the same GitHub account. Only a mai
 
 ## Follow-ups
 
-Anyone can add a check, correction or new data to an existing finding without editing it. Read the finding and its existing follow-ups first. Then copy `findings/followups/_template.md` to `findings/followups/<parent-id>/<your-slug>.md`. If the parent is withheld, the same location rules apply to the follow-up.
+Anyone can add a check, correction or new data to an existing finding without editing it. Read the finding and its existing follow-ups first. Then copy `findings/followups/_template.md` to `findings/followups/<parent-id>/<your-slug>.md`. If the parent is withheld, the same location rules apply to the follow-up. If it has a gap in its ownership history or uses human remains, the same rules on pictures, owners and sales apply too. Set `exposes_living_people: false` in the follow-up after you have checked it.

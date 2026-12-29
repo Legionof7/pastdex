@@ -9,10 +9,11 @@ Hard-fail checks (exit 1):
   3. Location safety: `location: public` needs coordinates. `location: withheld` must have none anywhere,
      and is required for kinds of find that get looted, poached or damaged. `location: none` is for finds
      that are not about a place, or whose object is in a known collection, and is scanned in the same way.
+  4. History rules (scripts/past_rules.py): ownership history, human remains, living people and tests of a reading.
 
 Advisory checks (CLEAR / MATCH_FOUND / UNAVAILABLE / SKIPPED, and a remote outage never fails CI):
-  4. Duplicates: shared identifiers, or public coordinates within 1 km of an existing entry.
-  5. Known places near public coordinates: Wikidata, Wikipedia and OpenStreetMap. Published work that names the
+  5. Duplicates: shared identifiers, or public coordinates within 1 km of an existing entry.
+  6. Known places near public coordinates: Wikidata, Wikipedia and OpenStreetMap. Published work that names the
      `identifiers`: OpenAlex, for public finds and finds that are not about a place.
      Nothing about a withheld finding is sent to any outside service.
 """
@@ -48,6 +49,7 @@ except ImportError:
     SSL_CTX = ssl.create_default_context()
 
 import location_guard as guard
+import past_rules
 
 REPO_ROOT = pathlib.Path(os.environ.get("PASTDEX_REPO_ROOT") or pathlib.Path(__file__).resolve().parent.parent).resolve()
 FINDINGS_DIR = REPO_ROOT / "findings"
@@ -423,6 +425,24 @@ def check_location_leaks(paths: list[pathlib.Path], parse) -> list[str]:
     return errs
 
 
+def check_history_rules(paths: list[pathlib.Path], parse) -> list[str]:
+    """Scan everything belonging to each entry that these paths touch, including follow-ups by other people."""
+    to_scan: dict[pathlib.Path, pathlib.Path] = {}
+    for p in paths:
+        path = p.resolve()
+        if not path.is_file() or not path.is_relative_to(FINDINGS_DIR.resolve()):
+            continue
+        slug = finding_slug("findings/" + path.relative_to(FINDINGS_DIR.resolve()).as_posix())
+        if slug is not None:
+            page = (FINDINGS_DIR / f"{slug}.md").resolve()
+            to_scan.update(dict.fromkeys([path, *(f.resolve() for f in files_of_finding(slug))], page))
+    errs: list[str] = []
+    for path, page in to_scan.items():
+        own = parse(path)[0] if path.suffix == ".md" else None
+        errs += past_rules.scan_file(path, path.relative_to(REPO_ROOT.resolve()).as_posix(), parse(page)[0] if page.is_file() else None, own)
+    return errs
+
+
 def http_get_text(url: str, timeout: int = 15) -> str:
     req = urllib.request.Request(url, headers=UA)
     with urllib.request.urlopen(req, timeout=timeout, context=SSL_CTX) as resp:
@@ -624,6 +644,7 @@ def main() -> int:
     hard_errors = check_hygiene(paths)
     leaks = check_location_leaks(paths, parse)
     hard_errors += leaks
+    hard_errors += check_history_rules(paths, parse)
     md_lines = ["## pastdex check summary", ""]
 
     for p in paths:
@@ -688,6 +709,8 @@ def main() -> int:
                 hard_errors.append(
                     f"`{rel}`: `summary` must be 24-280 chars summarizing concrete evidence/results"
                 )
+
+            hard_errors.extend(f"`{rel}`: {problem}" for problem in past_rules.check_people(meta))
 
             ev_rows = meta.get("evidence") if isinstance(meta.get("evidence"), list) else []
             ev_chars = sum(
@@ -835,7 +858,7 @@ def main() -> int:
             hard_errors.append(f"`{rel}`: `short_description` is {len(sdesc)} chars (keep <= 120 chars)")
 
         location_problems = check_location(meta)
-        for problem in (*location_problems, *check_topic(meta), *check_subjects(meta), *check_categories(meta), *check_status(meta), *check_observed_dates(meta)):
+        for problem in (*location_problems, *check_topic(meta), *check_subjects(meta), *check_categories(meta), *check_status(meta), *check_observed_dates(meta), *past_rules.check_entry(meta)):
             hard_errors.append(f"`{rel}`: {problem}")
         withheld = is_withheld(meta)
 
