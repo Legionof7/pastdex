@@ -35,8 +35,15 @@ images:
   after: null
   after_label: null
   width_m: null
-  figure: "findings/assets/geniza-will-debt-list-001/manuscripts.webp"
-  figure_large: "findings/assets/geniza-will-debt-list-001/manuscripts-large.webp"
+  figures:
+    - label: "Debt list"
+      detail: "T-S NS 325.8, undated"
+      src: "findings/assets/geniza-will-debt-list-001/debt-list.webp"
+      large: "findings/assets/geniza-will-debt-list-001/debt-list-large.webp"
+    - label: "Torn will"
+      detail: "T-S NS J347, 1219/20 CE"
+      src: "findings/assets/geniza-will-debt-list-001/torn-will.webp"
+      large: "findings/assets/geniza-will-debt-list-001/torn-will-large.webp"
   figure_caption: "Photos: Cambridge University Library. Shown with permission, not covered by this entry's license. Not to the same scale."
 coords:
   lat_deg: null
@@ -65,55 +72,75 @@ summary_rows:
     value: "None yet"
 viewer_data:
   text_credit: "Will transcribed by S. D. Goitein (Princeton Geniza Project, CC BY-NC 4.0). Translated by Claude, an AI model, and not checked by a specialist."
-  highlights:   # label: the debt on the list. text: what survives of it in the will. First box: the list. Second box: the will
+  highlights:   # label: the debt on the list. text: what survives of it in the will.
     - label: "Manṣūr b. al-Nāʾila, 14 dinars"
-      boxes: [[5.5, 24.3, 42.6, 5.9], [70.5, 36.4, 19, 3.2]]
+      boxes:
+        Debt list: [[9.6, 19.2, 74.6, 6.3]]
+        Torn will: [[28.2, 32.1, 46.2, 3.4]]
       text: "[...] אלנאילה עינא ארבעה עשר דינ"
       translation: "…al-Nāʾila, gold, fourteen dinars"
       note: "The list corrects 24 to 14, and the will has 14."
     - label: "Futūḥ al-Qalyūbī, 6 dinars"
-      boxes: [[19.8, 30.4, 27.9, 6], [62.6, 35.4, 7.9, 3.1]]
+      boxes:
+        Debt list: [[34.7, 25.7, 48.9, 6.4]]
+        Torn will: [[9, 31.1, 19.2, 3.3]]
       text: "וענד פתוח בן [...]"
       translation: "and owed by Futūḥ b. …"
       note: "The rest of the name and the amount are lost in the will."
     - label: "Abū l-Faraj b. al-Kabīna, Indian indigo, 28 dinars and a fraction"
-      boxes: [[5.3, 36, 42.3, 7.3], [63.2, 37.7, 17, 3.2]]
+      boxes:
+        Debt list: [[9.3, 31.7, 74.1, 7.8]]
+        Torn will: [[10.5, 33.5, 41.4, 3.4]]
       text: "ען תמן ניל הנדי תמאניה ועשרין [...]"
       translation: "for the price of Indian indigo, twenty-eight …"
       note: "The debtor's name is lost in the will."
     - label: "Abū l-Faraj b. Duwayra, 8 dinars"
-      boxes: [[17.4, 44, 30.2, 6], [77.6, 40.5, 10.4, 2.6]]
+      boxes:
+        Debt list: [[30.5, 40.2, 52.9, 6.4]]
+        Torn will: [[45.5, 36.5, 25.3, 2.8]]
       text: "[...] תמאניה דנא"
       translation: "…eight dinars"
       note: "Only the amount survives in the will. Matched by its position and amount."
     - label: "Sayyid al-Ahl al-Qāhirī, 80 dirhams"
-      boxes: [[14.5, 50, 33, 6.7], [63.5, 39.2, 13.6, 2.9]]
+      boxes:
+        Debt list: [[25.4, 46.7, 57.8, 7.1]]
+        Torn will: [[11.2, 35.1, 33.1, 3.1]]
       text: "וענד סיד אלאהל אלקאהרי [...]"
       translation: "and owed by Sayyid al-Ahl al-Qāhirī …"
       note: "The amount is lost in the will."
     - label: "Abū l-Ḥasan al-Qāhirī, 60 dirhams"
-      boxes: [[14.1, 57, 33.3, 7], [76.5, 43, 12.5, 2.5]]
+      boxes:
+        Debt list: [[24.7, 54.1, 58.3, 7.5]]
+        Torn will: [[42.8, 39.2, 30.4, 2.7]]
       text: "[...]רי ורקא סתון דרהמא"
       translation: "…rī, silver, sixty dirhams"
       note: "Only the end of the name survives in the will."
     - label: "Makārim al-Maḥallī, 40 dinars"
-      boxes: [[8.2, 62.8, 39.2, 8.6], [64.4, 41.9, 11.6, 2.6]]
+      boxes:
+        Debt list: [[14.4, 60.3, 68.7, 9.2]]
+        Torn will: [[13.4, 38, 28.2, 2.8]]
       text: "וענד מכארם אלמחלי [...]"
       translation: "and owed by Makārim al-Maḥallī …"
       note: "The list corrects 60 to 40. The amount is lost in the will."
     - label: "Muʿammar al-Qalyūbī, 76 dinars"
-      boxes: [[12.7, 70, 34.1, 6.9], [68.5, 45.1, 20.2, 3.1]]
+      boxes:
+        Debt list: [[22.2, 68, 59.7, 7.4]]
+        Torn will: [[23.4, 41.4, 49.1, 3.3]]
       text: "[...] נמר אלקליובי עינא סתה וסבעין דינ"
       translation: "…mr al-Qalyūbī, gold, seventy-six dinars"
       note: "The list corrects 80 to 76, and the will has 76."
     - label: "Bahā b. Mufaḍḍal, 26 dinars"
-      boxes: [[7.5, 14.2, 39.7, 10.3], [63.5, 33.2, 6.7, 2.4]]
+      boxes:
+        Debt list: [[13.1, 8.5, 69.6, 11]]
+        Torn will: [[11.2, 28.7, 16.3, 2.6]]
       text: "ענד בהא [...]"
       translation: "owed by Bahā…"
       note: "Goitein read this name in the will, but the word is damaged. Not counted as a match."
       doubtful: true
     - label: "Mufaḍḍal b. Abū Ghālib, 3 dinars"
-      boxes: [[9.6, 80, 36.8, 7.4], [73.8, 47, 14.8, 3.1]]
+      boxes:
+        Debt list: [[16.8, 78.7, 64.5, 7.9]]
+        Torn will: [[36.3, 43.5, 36, 3.3]]
       text: "[...] דוד בן בו גאלב עינא תלתה דנא"
       translation: "…Dāwūd (?) b. Abū Ghālib, gold, three dinars"
       note: "The list has Mufaḍḍal, but the will seems to read Dāwūd. Not counted as a match."

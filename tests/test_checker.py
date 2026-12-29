@@ -321,7 +321,7 @@ class CheckerTests(unittest.TestCase):
         folder = "findings/assets/crater/"
         for name in ("front.webp", "back.webp", "front-large.webp"):
             self.attach(name, b"RIFF", slug="crater", folder="assets")
-        front, back = dict(label="Front", src=folder + "front.webp", large=folder + "front-large.webp"), dict(label="Back", src=folder + "back.webp")
+        front, back = dict(label="Front", detail="BM 12345", src=folder + "front.webp", large=folder + "front-large.webp"), dict(label="Back", src=folder + "back.webp")
         mark = dict(label="Line 1", boxes={"Front": [[1, 1, 5, 5]], "Back": [[2, 2, 5, 5]]}, text="שלום", translation="Peace")
 
         def entry(figures=(front, back), credit="Read and translated by A. Scholar", images=None, **more):
@@ -331,7 +331,7 @@ class CheckerTests(unittest.TestCase):
         one = dict(figure=folder + "front.webp")
         for fields, text in [
             (entry(figures=[front]), "list of 2 to"), (entry(figures=[front, dict(back, label="Front")]), "different `label`"),
-            (entry(figures=[front, dict(src=folder + "back.webp")]), "needs a `label`"), (entry(figures=[front, dict(label="Back")]), "needs `label` and `src`"),
+            (entry(figures=[front, dict(src=folder + "back.webp")]), "needs a `label`"), (entry(figures=[front, dict(label="Back")]), "needs `label` and `src`"), (entry(figures=[front, dict(back, detail="x" * 61)]), "`detail` is text"),
             (entry(figures=[front, dict(back, src=folder + "gone.webp")]), "not found"), (entry(figures=[front, dict(back, large=folder + "back.webp")]), "must end in"),
             (entry(images=dict(figures=[front, back], **one)), "not both"), (entry(boxes=[[1, 1, 5, 5]]), "says which one"),
             (entry(boxes={"Side": [[1, 1, 5, 5]]}), "no picture is labelled Side"), (entry(boxes={"Front": [[90, 1, 50, 5]]}), "outside the picture"),

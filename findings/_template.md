@@ -5,7 +5,7 @@ batch_count: null          # Optional integer >= 2 for catalog/batch submissions
 short_description: "Plain-English one-liner, shown as the headline (e.g. 'Two halves of one clay tablet, held in different museums')"
 claim: One-sentence statement of the finding
 claim_type: new discovery  # e.g. new discovery, new reading, correction, rediscovery, confirmation, null-result
-kind: unknown              # What the claim is, in your own words: sign-value, fragment-join, word-origin, re-dating...
+kind: unknown              # Pick one from "Which one fits your find" in report-past-discovery.md: new-reading, document-match, re-dating...
 topic: lives               # What it teaches us about people: language | ideas | power | trade | craft | lives
                            # (see scripts/topics.json)
 subjects:                  # 1-5 Getty AAT terms, spelled as in scripts/subject_terms.json: the culture or period, the
@@ -77,8 +77,10 @@ images:
   width_m: null            # Ground width of the cutout in metres, for pictures of a site
   figure: null
   figure_caption: null
-  # figures:               # Instead of `figure`, for 2 to 8 separate pictures. Readers switch between them
-  #   - label: "Front"
+  # No writing on pictures: the site draws the labels
+  # figures:               # Instead of `figure`, for 2 to 8 pictures. Two sit side by side, more get tabs
+  #   - label: "Front"                        # what it is, in plain words
+  #     detail: "BM 12345, about 1750 BCE"    # museum number and date
   #     src: "findings/assets/example-finding-001/front.webp"
   #     large: "findings/assets/example-finding-001/front-large.webp"   # optional
   # figure_large: null     # Optional sharper copy of the figure for zooming into highlights, <= 500 KB, name ends in -large.webp

@@ -194,14 +194,16 @@ def check_figures(meta: dict[str, Any]) -> list[str]:
     labels: list[str] = []
     for n, figure in enumerate(figures):
         where = f"`images.figures[{n}]`"
-        if not isinstance(figure, dict) or set(figure) - {"label", "src", "large"} or not str(figure.get("src") or "").strip():
-            errs.append(f"{where} needs `label` and `src`, and can have `large`")
+        if not isinstance(figure, dict) or set(figure) - {"label", "detail", "src", "large"} or not str(figure.get("src") or "").strip():
+            errs.append(f"{where} needs `label` and `src`, and can have `detail` and `large`")
             continue
         label = figure.get("label")
         if not isinstance(label, str) or not 1 <= len(label.strip()) <= 30:
             errs.append(f"{where} needs a `label` of up to 30 characters, such as Front")
         else:
             labels.append(label.strip())
+        if not isinstance(figure.get("detail", ""), str) or len(figure.get("detail", "")) > 60:
+            errs.append(f"{where}: `detail` is text of up to 60 characters, such as a museum number and a date")
     if len(set(labels)) != len(labels):
         errs.append("`images.figures`: each picture needs a different `label`")
     return errs

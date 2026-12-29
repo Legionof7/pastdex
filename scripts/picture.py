@@ -2,9 +2,10 @@
 """
 Two helpers for pictures in a finding. Needs Pillow (`pip install pillow`) and, for `boxes`, PyYAML.
 
-  python3 scripts/picture.py join left.jpg right.jpg --labels "Debt list" "Torn will" --out findings/assets/<id>/figure.webp
-      Puts pictures side by side at the same height and labels them. Writes figure.webp (under 150 KB) and a sharper
-      figure-large.webp (under 500 KB) that the page loads when a reader zooms in. Also works on one picture.
+  python3 scripts/picture.py make photo.jpg --out findings/assets/<id>/front.webp
+      Writes front.webp (under 150 KB) and a sharper front-large.webp (under 500 KB) that the page loads when a reader zooms
+      in. Give two or more photos only if they are pieces of one thing, and they are placed side by side at the same height.
+      It never writes on the picture. The site draws the labels, from `label` and `detail`.
 
   python3 scripts/picture.py boxes findings/<id>.md
       Draws the entry's `viewer_data.highlights` on its picture, with a ruler in percent, so you can see if each box is in the
@@ -39,18 +40,15 @@ def save(im: Image.Image, target: pathlib.Path, limit: int) -> None:
     sys.exit(f"{target.name} is still over {limit // 1024} KB. Try a smaller --height")
 
 
-def join(paths: list[str], labels: list[str], out: str, height: int) -> pathlib.Path:
-    if labels and len(labels) != len(paths):
-        sys.exit("Give one label for each picture")
+def make(paths: list[str], out: str, height: int) -> pathlib.Path:
     pictures = [Image.open(p).convert("RGB") for p in paths]
+    height = min(height, max(im.height for im in pictures))
     pictures = [im.resize((max(1, round(im.width * height / im.height)), height), Image.LANCZOS) for im in pictures]
-    gap, top = height // 50, height // 22 if labels else 0
-    sheet = Image.new("RGB", (sum(im.width for im in pictures) + gap * (len(pictures) - 1), height + top), "#181612")
-    draw, x = ImageDraw.Draw(sheet), 0
-    for n, im in enumerate(pictures):
-        sheet.paste(im, (x, top))
-        if labels:
-            draw.text((x + top // 9, top // 5), labels[n], font=ImageFont.load_default(size=top // 2), fill="#f3f2ee")
+    gap = height // 50
+    sheet = Image.new("RGB", (sum(im.width for im in pictures) + gap * (len(pictures) - 1), height), "#181612")
+    x = 0
+    for im in pictures:
+        sheet.paste(im, (x, 0))
         x += im.width + gap
     target = pathlib.Path(out)
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -108,16 +106,15 @@ def draw_boxes(label: str, figure: str, highlights: list, zoom: list[float] | No
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="command", required=True)
-    one = sub.add_parser("join", help="put pictures side by side")
+    one = sub.add_parser("make", help="make both sizes of a picture")
     one.add_argument("pictures", nargs="+")
-    one.add_argument("--labels", nargs="+", default=[])
     one.add_argument("--out", required=True)
     one.add_argument("--height", type=int, default=2000)
     two = sub.add_parser("boxes", help="draw a finding's highlight boxes on its picture")
     two.add_argument("finding")
     two.add_argument("--zoom", nargs=4, type=float, metavar=("LEFT", "TOP", "WIDTH", "HEIGHT"))
     args = ap.parse_args()
-    made = [join(args.pictures, args.labels, args.out, args.height)] if args.command == "join" else boxes(args.finding, args.zoom)
+    made = [make(args.pictures, args.out, args.height)] if args.command == "make" else boxes(args.finding, args.zoom)
     print(*made, sep="\n")
 
 

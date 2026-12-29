@@ -244,7 +244,7 @@ Most proposed decipherments are wrong, including many by careful people. The met
   - `trade`: how people connected: money, goods, routes, and ships.
   - `craft`: what people made and how: tools, art, instruments, and lost techniques.
   - `lives`: who people were: families, migrations, work, and forgotten names.
-- `kind` says exactly what the claim is, in your own words, such as `sign-value`, `fragment-join`, `word-origin` or `re-dating`.
+- `kind` says what sort of find it is. Pick one from [the table below](#which-one-fits-your-find), or write your own if none fits.
 - `subjects` lists 1 to 5 terms from the Getty Art & Architecture Thesaurus, spelled as in `scripts/subject_terms.json`. Where they apply, give the culture or period, the script or language, and the type of object, such as `Old Babylonian`, `Cuneiform` and `Tablets (information artifacts)`. Choose the most specific ones that fit. Broader terms are added for you. If the period is unknown, leave it out and say so in the text.
 - `categories` is how you found it: 1 to 3 methods from `scripts/categories.json`, main one first.
 - `short_description` is a plain-English line of up to 120 characters.
@@ -257,35 +257,62 @@ Most proposed decipherments are wrong, including many by careful people. The met
 
 | `viewer:` | Good for | Required fields | Allowed if not public |
 |---|---|---|---|
-| `figure` | A photo or drawing of a text or object, a sign chart, a family tree. Add `highlights` to make it interactive | `images.figure` | Not if withheld |
+| `figure` | A photo or drawing of a text or object, a sign chart, a family tree. Add `highlights` to make it interactive | `images.figure` or `images.figures` | Not if withheld |
 | `before-after` | Two pictures of one thing, such as a page in normal light and in infrared | `images.before` and `images.after` | Not if withheld |
 | `data-plot` (or `graph`) | Sign counts, dates, measurements | `viewer_data.plot.series[*]` with a `label` and `points` as `[x, y]` or `[x, y, yerr]` | Yes, but coarse if withheld |
 | `sketch` | A withheld place | `sketch` with `shape`, `size_m`, `height_m` and `setting` | Withheld only |
 | `earth-map` | Where published texts or objects were found | `viewer_data.earth_map` with `footprints` or `points` | No |
 | `satellite-cutout` | A place with a public location | `images.cutout`, or `coords` if public | Not if withheld |
 
+#### Keep pictures clean
+
+The site draws every label, so entries look alike and stay readable on a phone.
+
+- **Put no writing on a picture:** no titles, arrows, boxes or watermarks. A scale bar or colour card that was in the photo can stay.
+- **Use one picture for each thing.** Two `figures` sit side by side, and three to eight get tabs. Do not paste separate things into one image.
+- **`label` says what it is in plain words,** such as "Debt list", in up to 30 characters. **`detail` gives the museum number and the date,** such as "T-S NS 325.8, undated", in up to 60.
+- **`figure_caption` is for the credit,** and for anything a reader could get wrong, such as "Not to the same scale".
+- **Do not submit a picture of a chart.** Give the numbers to `data-plot` and the site draws it.
+- **Start from the sharpest photo you can use.** This writes both sizes of it: `python3 scripts/picture.py make photo.jpg --out findings/assets/<id>/front.webp`
+
+```yaml
+viewer: figure
+images:
+  figures:
+    - label: "Debt list"
+      detail: "T-S NS 325.8, undated"
+      src: "findings/assets/<id>/debt-list.webp"
+      large: "findings/assets/<id>/debt-list-large.webp"   # optional, up to 500 KB, only loaded when a reader zooms in
+    - label: "Torn will"
+      detail: "T-S NS J347, 1219/20 CE"
+      src: "findings/assets/<id>/torn-will.webp"
+      large: "findings/assets/<id>/torn-will-large.webp"
+  figure_caption: "Photos: name of the library. Not to the same scale."
+```
+
+For a single picture, use `figure` and `figure_large` in place of `figures`.
+
 #### Point at things on a picture
 
 Add `highlights` to a `figure` to show readers exactly what you mean. Hovering a label lights up its boxes, and clicking it zooms in, with one close-up for each box. There is no code to write.
 
 ```yaml
-viewer: figure
-images:
-  figure: "findings/assets/<id>/figure.webp"
-  figure_large: "findings/assets/<id>/figure-large.webp"   # optional, up to 500 KB, only loaded when a reader zooms in
 viewer_data:
   highlights:
     - label: "Same name, 14 dinars"
-      boxes: [[5, 24, 43, 6], [70, 36, 19, 3]]
+      boxes:
+        Debt list: [[9, 19, 75, 6]]
+        Torn will: [[28, 32, 46, 3]]
       note: "The list corrects 24 to 14, and the will has 14."   # optional
     - label: "Possibly the same person"
-      boxes: [[10, 80, 37, 7], [74, 47, 15, 3]]
+      boxes:
+        Debt list: [[17, 79, 64, 8]]
+        Torn will: [[36, 43, 36, 3]]
       doubtful: true   # optional, draws a dashed box and marks it as uncertain
 ```
 
-1. **Make the picture.** This puts photos side by side and writes both sizes. It also works on a single photo. Start from the sharpest photos you can use, because readers will zoom in: `python3 scripts/picture.py join left.jpg right.jpg --labels "Debt list" "Torn will" --out findings/assets/<id>/figure.webp`
-2. **Add the boxes.** Each box is `[left, top, width, height]` in percent of the whole picture. Give one highlight several boxes if they belong together, up to 12.
-3. **Look at them.** Run `python3 scripts/picture.py boxes findings/<id>.md`, open the picture it makes, and fix any box that misses. Add `--zoom 0 20 50 30` to look closer. If you are an AI agent, do this every time, because first guesses are often off.
+1. **Add the boxes.** Each box is `[left, top, width, height]` in percent of its picture, listed under that picture's `label`. With a single `figure`, leave the names out: `boxes: [[5, 24, 43, 6]]`. Give one highlight several boxes if they belong together, up to 12.
+2. **Look at them.** Run `python3 scripts/picture.py boxes findings/<id>.md`, open the pictures it makes, and fix any box that misses. Add `--zoom 0 20 50 30` to look closer. If you are an AI agent, do this every time, because first guesses are often off.
 
 Mark only what you can point to. Include the spots that count against you, with `doubtful: true`.
 
@@ -296,49 +323,41 @@ viewer_data:
   text_credit: "Will transcribed by A. Scholar (2019). Translated by an AI, not checked by a specialist."
   highlights:
     - label: "Sayyid al-Ahl al-Qāhirī, 80 dirhams"   # as on the debt list
-      boxes: [[14, 50, 33, 7], [63, 39, 14, 3]]
+      boxes:
+        Debt list: [[25, 47, 58, 7]]
+        Torn will: [[11, 35, 33, 3]]
       text: "וענד סיד אלאהל אלקאהרי [...]"            # as in the will
       translation: "and owed by Sayyid al-Ahl al-Qāhirī …"
       note: "The amount is lost in the will."
-```
-
-**Use several pictures.** For the front and back of a tablet, or pages that are too big to join, list 2 to 8 `figures` in place of `figure`. Readers switch between them, and `boxes` says which picture each box is on. To compare two things, one joined picture is usually better, because readers see both at once.
-
-```yaml
-images:
-  figures:
-    - label: "Front"
-      src: "findings/assets/<id>/front.webp"
-      large: "findings/assets/<id>/front-large.webp"   # optional
-    - label: "Back"
-      src: "findings/assets/<id>/back.webp"
-viewer_data:
-  highlights:
-    - label: "Same name"
-      boxes:
-        Front: [[5, 24, 43, 6]]
-        Back: [[70, 36, 19, 3]]
 ```
 
 Many people will read this on a phone, so keep each label and note short.
 
 #### Which one fits your find
 
-| You want to show | Use |
-|---|---|
-| Two texts that share names, lines or amounts | `highlights`, one for each shared item, with a box in each text |
-| A new reading of a sign, word or line | `highlights` with `text`, one box each, and the old reading in `note` |
-| A text with its translation | `highlights` with `text` and `translation`, one for each line |
-| The front and back of an object, or several pages | `figures`, with `highlights` on each |
-| The same sign, word or motif in many places | One highlight with a box for each place |
-| The same scribe, seal, stamp or mould | One highlight for each letter or detail, with a box in each picture |
-| Two fragments that join | One picture with the pieces placed together, and highlights along the break |
-| Tool marks, repairs, forgery signs or other details of an object | `highlights`, with what each one shows in `note` |
-| Text that appears under other light or after imaging | `before-after` |
-| Dates, counts, weights or measurements | `data-plot`, with error bars where you have them |
-| Where texts or objects were found | `earth-map` |
-| A sign list, or a family tree of words, languages or copies | A drawing as the `figure`, with `highlights` on the parts you changed |
-| Several copies of a text compared line by line, or a text with no picture | A table in the text |
+Find the row for your main claim. Use its `kind` if it fits, so that similar finds can be found together.
+
+| `kind` | What it is | Show | Always say |
+|---|---|---|---|
+| `new-reading` | A sign, word or line read differently, or read for the first time | `highlights` with `text`, and the old reading in `note` | Who read it before, and which signs are damaged |
+| `sign-value` | What a sign, or a whole script, stands for | `highlights` on the sign wherever it appears, or `data-plot` for counts | How many texts you kept aside, and how many it explained |
+| `word-origin` | Where a word or name comes from | A table of the forms in the text, oldest first | The sound changes, and why it is not a loanword or chance |
+| `language-link` | Two languages that are related | `data-plot`: your score beside random pairs of languages | The word list, set before you looked |
+| `lost-text` | A text, or part of one, that was thought to be gone | `highlights` with `text` and `translation`, one for each line | How you know which work it is |
+| `hidden-text` | Writing seen under other light, or under other writing | `before-after` | How it was imaged and processed |
+| `fragment-join` | Pieces of one object | One picture with the pieces placed together, and `highlights` along the break | Whether the text, thickness and back agree too |
+| `document-match` | Separate texts about the same people or event | Two `figures`, with a highlight for each shared item | What does not match, and how common the names are |
+| `same-maker` | One scribe, seal, stamp, die or workshop | Two `figures`, with a highlight for each shared detail | How often unrelated objects look this alike |
+| `identification` | Who or what a text or picture is about | `highlights` on the evidence | The other candidates, and why they fit less well |
+| `re-dating` | A new date for a text, object or event | `data-plot`: old and new dates, with error bars | The calendar or calibration curve, and the old date |
+| `event` | Something that happened, or happened differently | `data-plot` for a timeline, `earth-map` for places | Which sources are independent of each other |
+| `source-of-material` | Where a metal, stone, clay or dye came from | `data-plot`: your samples beside the possible sources | Which sources you could not test |
+| `route` | How goods, people or ideas moved | `earth-map` | Which stops are recorded, and which are guesses |
+| `technique` | How something was made or used | `highlights` on the marks, or `before-after` with a replica | What else could leave the same marks |
+| `forgery` | Something that is not what it claims to be | `highlights` on the signs of it | Who has examined the object itself |
+| `null-result` | A search that found nothing | `data-plot` or a table of what you searched | What you could have missed |
+
+For the front and back of an object, or several pages, use `figures`. For copies of a text compared line by line, or a text with no picture, use a table in the text.
 
 If nothing fits, use the closest one and explain the rest in the text.
 
