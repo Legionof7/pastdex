@@ -68,6 +68,10 @@
       "at": "2026-12-29T20:52:53Z",
       "sha": "73950da"
     },
+    "goryeosa-solar-eclipses-001": {
+      "at": "2026-12-29T23:48:45Z",
+      "sha": "1998c4f"
+    },
     "gutenberg-english-novels-001": {
       "at": "2026-12-29T20:52:44Z",
       "sha": "a18a5d7"
@@ -212,6 +216,10 @@
       "at": "2026-12-29T06:17:08Z",
       "sha": "63553c6"
     },
+    "visit-from-st-nicholas-001": {
+      "at": "2026-12-29T23:48:40Z",
+      "sha": "5068e58"
+    },
     "voynich-manuscript-001": {
       "at": "2026-12-29T20:40:04Z",
       "sha": "a90274c"
@@ -287,6 +295,8 @@
     "61": "/google-books-english-001",
     "62": "/gutenberg-english-novels-001",
     "63": "/aspr-eebo-blue-001",
-    "64": "/henslowe-diary-herbert-licences-001"
+    "64": "/henslowe-diary-herbert-licences-001",
+    "65": "/goryeosa-solar-eclipses-001",
+    "66": "/visit-from-st-nicholas-001"
   }
 }
