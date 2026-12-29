@@ -12,6 +12,14 @@
       "at": "2026-12-29T18:17:34Z",
       "sha": "a78502d"
     },
+    "khipus-kh0404-kh0426-001": {
+      "at": "2026-12-29T20:22:07Z",
+      "sha": "880a0f2"
+    },
+    "latin-epitaphs-001": {
+      "at": "2026-12-29T20:22:01Z",
+      "sha": "4149d74"
+    },
     "lincoln-late-order-1865-001": {
       "at": "2026-12-29T17:21:22Z",
       "sha": "c82b8f2"
@@ -37,6 +45,8 @@
     "11": "/butler-wedding-telegram-1864-001",
     "12": "/huia-expedition-accounts-1929-001",
     "13": "/huia-expedition-accounts-1929-001",
-    "14": "/huia-expedition-accounts-1929-001"
+    "14": "/huia-expedition-accounts-1929-001",
+    "15": "/khipus-kh0404-kh0426-001",
+    "16": "/latin-epitaphs-001"
   }
 }
