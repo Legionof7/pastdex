@@ -1,6 +1,13 @@
 {
-  "findings": {},
+  "findings": {
+    "geniza-will-debt-list-001": {
+      "at": "2026-12-29T00:30:02Z",
+      "sha": "e8ab480"
+    }
+  },
   "followups": {},
   "followupAssets": {},
-  "prs": {}
+  "prs": {
+    "1": "/geniza-will-debt-list-001"
+  }
 }
