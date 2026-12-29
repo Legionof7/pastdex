@@ -6,7 +6,7 @@ short_description: "Plain-English one-liner, shown as the headline (e.g. 'Two ha
 claim: One-sentence statement of the finding
 claim_type: new discovery  # e.g. new discovery, new reading, correction, rediscovery, confirmation, null-result
 kind: unknown              # What the claim is, in your own words: sign-value, fragment-join, word-origin, re-dating...
-topic: texts               # What the claim is about: scripts | texts | languages | objects | history
+topic: lives               # What it teaches us about people: language | ideas | power | trade | craft | lives
                            # (see scripts/topics.json)
 subjects:                  # 1-5 Getty AAT terms, spelled as in scripts/subject_terms.json: the culture or period, the
   - Inscriptions           # script or language, and the type of object, such as Old Babylonian, Cuneiform, Ostraka

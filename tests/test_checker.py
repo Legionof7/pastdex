@@ -31,7 +31,7 @@ class CheckerTests(unittest.TestCase):
     def write(self, slug, body="", **fields):
         path = self.findings / f"{slug}.md"
         meta = dict(id=slug, kind="re-dating", discoverer="@demo", claim="Test", short_description="Test",
-                    categories=["documents"], topic="history", subjects=["Inscriptions"], location="public", coords=dict(lat_deg=LAT, lon_deg=LON),
+                    categories=["documents"], topic="lives", subjects=["Inscriptions"], location="public", coords=dict(lat_deg=LAT, lon_deg=LON),
                     provenance="documented", provenance_note="In a city museum since 1911, from a recorded excavation",
                     human_remains=False, exposes_living_people=False)
         meta.update(fields)
@@ -200,7 +200,7 @@ class CheckerTests(unittest.TestCase):
     def test_topic_and_subjects(self):
         for fields, text in [
             (dict(topic=None), "`topic` must be"), (dict(topic="satellite"), "`topic` must be"),
-            (dict(topic=["history"]), "`topic` must be"), (dict(topic="archaeology"), "`topic` must be"),
+            (dict(topic=["lives"]), "`topic` must be"), (dict(topic="archaeology"), "`topic` must be"),
             (dict(subjects=None), "`subjects` must list"), (dict(subjects=[]), "`subjects` must list"),
             (dict(subjects=["Ostraka"] * 6), "`subjects` must list"), (dict(subjects=["Ostraka", "Ostraka"]), "twice"),
             (dict(subjects=["ostraca"]), "Use `Ostraka`"),
@@ -228,8 +228,7 @@ class CheckerTests(unittest.TestCase):
             (dict(provenance=["gap"]), "`provenance` must be"),
             (dict(provenance_note=None), "who holds the object"), (dict(provenance_note="unknown"), "who holds the object"),
             (dict(provenance="gap", provenance_note=""), "what is missing"),
-            (dict(provenance="no-object", topic="objects"), "cannot be used with `topic: objects`"),
-            (dict(provenance="no-object", provenance_note="", topic="texts"), "why there is no object"),
+            (dict(provenance="no-object", provenance_note=""), "why there is no object"),
             (dict(human_remains=None), "`human_remains` must be"), (dict(human_remains="no idea"), "`human_remains` must be"),
             (dict(human_remains=True), "needs `community_contact`"),
             (dict(human_remains=True, community_contact="We asked the national museum"), "needs `community_contact`"),
@@ -237,7 +236,7 @@ class CheckerTests(unittest.TestCase):
             (dict(subjects=["Human remains"]) if "Human remains" in checker.SUBJECT_NAMES else dict(kind="mummy"), "human remains"),
             (dict(exposes_living_people=None), "must be `false`"), (dict(exposes_living_people=True), "must be `false`"),
             (dict(exposes_living_people="false"), "must be `false`"),
-            (dict(topic="scripts"), "`tested_on` must name"), (dict(topic="scripts", tested_on="yes"), "`tested_on` must name"),
+            (dict(topic="language"), "`tested_on` must name"), (dict(topic="language", tested_on="yes"), "`tested_on` must name"),
             (dict(claim="A decipherment of the disc"), "`tested_on` must name"),
             (dict(kind="sign-value"), "`tested_on` must name"),
         ]:
@@ -246,14 +245,14 @@ class CheckerTests(unittest.TestCase):
 
     def test_answered_history_questions_pass(self):
         for fields in [
-            dict(provenance="no-object", provenance_note=None),
+            dict(provenance="no-object", provenance_note="The word is known only from printed glossaries"),
             self.GAP,
             dict(human_remains=True, community_contact="National heritage office agreed, 2026-12-01"),
             dict(claim="Text on a mummy label", human_remains_note="The claim is only about the wooden label",
                  location_reason="The label is in the museum"),
             dict(claim="An oracle bone with a new date"),
-            dict(topic="scripts", tested_on="12 tablets kept aside, 7 of them explained"),
-            dict(topic="scripts", tested_on="No reading claimed, only counts of signs"),
+            dict(topic="language", tested_on="12 tablets kept aside, 7 of them explained"),
+            dict(topic="language", tested_on="No reading claimed, only counts of signs"),
         ]:
             self.write("crater", **fields)
             self.assertPasses()
@@ -373,7 +372,7 @@ class CheckerTests(unittest.TestCase):
         self.assertFails("`exposes_living_people` must be `false`", followup(exposes_living_people=None))
 
     def test_location_none(self):
-        base = dict(kind="word-origin", topic="languages", location="none", coords=None)
+        base = dict(kind="word-origin", topic="language", tested_on="40 words kept aside, 31 of them explained", location="none", coords=None)
         self.write("word", **base)
         self.assertPasses()
         for fields, text in [
@@ -391,7 +390,7 @@ class CheckerTests(unittest.TestCase):
         get.assert_not_called()
 
     def test_published_papers_are_looked_up_without_a_place(self):
-        base = dict(kind="fragment-join", topic="texts", location="none", coords=None, identifiers=["Demo 1"])
+        base = dict(kind="fragment-join", topic="ideas", location="none", coords=None, identifiers=["Demo 1"])
         reply = '{"meta": {"count": 1}, "results": [{"title": "Demo tablets", "publication_year": 1950}]}'
         path = self.write("join", **base)
         with patch.object(checker, "http_get_text", return_value=reply) as get:
@@ -402,7 +401,7 @@ class CheckerTests(unittest.TestCase):
         self.assertIn("Demo tablets (1950)", out)
 
     def test_nothing_is_looked_up_if_the_place_may_need_protecting(self):
-        base = dict(topic="texts", location="none", coords=None, identifiers=["Demo 1"])
+        base = dict(topic="ideas", location="none", coords=None, identifiers=["Demo 1"])
         for path in (self.withheld(identifiers=["Demo 1"]), self.write("tomb", **base, kind="tomb"),
                      self.write("leak", **base, kind="new-reading", body=f"\nFound at {LAT}, {LON}.\n")):
             with patch.object(checker, "http_get_text") as get:

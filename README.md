@@ -25,7 +25,7 @@ Every entry answers these, and the checker blocks it if an answer is missing. Th
 | `provenance:` | Where the object came from: `documented`, `gap` or `no-object` | With a `gap`, the entry cannot have pictures, inventory numbers, the owner's name or sale details, and the site shows a warning |
 | `human_remains:` | Whether the claim uses human remains or ancient DNA | If so, no pictures, and `community_contact` must name who was consulted |
 | `exposes_living_people:` | Whether it accuses or gives private facts about anyone who could still be alive | Must be `false`, in follow-ups too |
-| `tested_on:` | The texts kept aside to test a claim about a script | Required for `topic: scripts` and any decipherment |
+| `tested_on:` | The texts kept aside to test a claim about a script | Required for `topic: language` and any decipherment |
 
 The checker cannot recognise an owner's name or tell whether a person is alive. Keeping those out is up to you.
 
@@ -41,7 +41,7 @@ Withheld findings cannot carry pictures, data tables or precise charts, because 
 
 | Field | Says | Values |
 |---|---|---|
-| `topic:` | What the claim is about | One of the five in [scripts/topics.json](scripts/topics.json) |
+| `topic:` | What the claim is about | One of the six in [scripts/topics.json](scripts/topics.json) |
 | `subjects:` | Standard subject terms, such as the culture or period, the script and the type of object | 1 to 5 names from the [Getty Art & Architecture Thesaurus](https://www.getty.edu/research/tools/vocabularies/aat/) (AAT), listed in [scripts/subject_terms.json](scripts/subject_terms.json) |
 | `categories:` | How it was found | 1 to 3 methods from [scripts/categories.json](scripts/categories.json), main one first |
 | `kind:` | Exactly what it is | Your own words |
@@ -50,16 +50,17 @@ The topics are:
 
 | Topic | Covers |
 |---|---|
-| `scripts` | Undeciphered writing, sign values, and how writing systems work. |
-| `texts` | Inscriptions, tablets, papyri, manuscripts, and lost works. |
-| `languages` | Word origins, lost languages, and how languages are related. |
-| `objects` | Tools, art, coins, and what they are made of. |
-| `history` | Past events, dates, people, lost places, and corrected records. |
+| `language` | How people spoke and wrote: undeciphered scripts, lost languages, and word origins. |
+| `ideas` | What people believed and knew: lost books, myths, religion, and early science. |
+| `power` | Who ruled and what they fought over: rulers, laws, wars, and fallen states. |
+| `trade` | How people connected: money, goods, routes, and ships. |
+| `craft` | What people made and how: tools, art, instruments, and lost techniques. |
+| `lives` | Who people were: families, migrations, work, and forgotten names. |
 
-Choose the topic by what the claim is about, not the evidence used:
+Choose the topic by what the claim teaches us about people, not by the type of object or the evidence used:
 
-- How a writing system works is `scripts`. What one inscription or manuscript says is `texts`.
-- A thing that people made is `objects`, unless the claim is about the text on it.
+- A tablet is `trade` if the claim is about a receipt, `power` if it is about a treaty, and `ideas` if it is about a myth. It is `language` only if the claim is about the writing or the language itself.
+- If two topics fit, choose the one your main claim is about.
 - Archaeological sites, buildings, burials, rock art and wrecks belong on [Earthdex](https://earthdex.org), along with landforms, fossils and wildlife.
 
 The Getty thesaurus is the usual subject list for museum and heritage collections. Where they apply, give the culture or period, the script or language, and the type of object, such as `Old Babylonian`, `Cuneiform` and `Tablets (information artifacts)`. A few things have no term. Use the closest one and put the exact type in `kind:`.

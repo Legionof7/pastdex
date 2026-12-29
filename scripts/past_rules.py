@@ -4,7 +4,7 @@ Pastdex's own rules, on top of the location rules it shares with Earthdex. Every
   provenance              where the object came from: documented, gap or no-object
   human_remains           whether the claim uses human remains or ancient DNA
   exposes_living_people   must be false
-  tested_on               for claims about a script: the texts that were kept aside to test it
+  tested_on               for claims about a script or language: the texts or words that were kept aside to test it
 
 An entry with an ownership gap or human remains cannot have pictures. One with a gap cannot have sale details or
 inventory numbers either, because publishing a looted object can raise its price. Messages never repeat the text they found.
@@ -61,10 +61,8 @@ def check_provenance(meta: dict[str, Any]) -> list[str]:
         return ["`provenance` must be `documented`, `gap` or `no-object` (use `gap` when unsure)"]
     errs: list[str] = []
     if value == "no-object":
-        if meta.get("topic") == "objects":
-            errs.append("`provenance: no-object` cannot be used with `topic: objects`")
-        if meta.get("topic") == "texts" and not _answered(meta, "provenance_note"):
-            errs.append("`provenance_note` must say why there is no object behind this text, such as a work known only from printed quotations")
+        if not _answered(meta, "provenance_note"):
+            errs.append("`provenance_note` must say why there is no object behind this claim, such as a work known only from printed quotations")
         return errs
     if not _answered(meta, "provenance_note"):
         errs.append("`provenance_note` must say " + (
@@ -107,10 +105,10 @@ def check_remains(meta: dict[str, Any]) -> list[str]:
 
 
 def check_tested_on(meta: dict[str, Any]) -> list[str]:
-    is_script = meta.get("topic") == "scripts" or SCRIPT_CLAIM_RE.search(_text(meta, "name", "kind", "short_description", "claim"))
-    if is_script and not _answered(meta, "tested_on"):
-        return ["`tested_on` must name the texts you kept aside to test this claim, and how many of them it explained. If you do "
-                "not claim any reading, say that instead"]
+    needs_test = meta.get("topic") == "language" or SCRIPT_CLAIM_RE.search(_text(meta, "name", "kind", "short_description", "claim"))
+    if needs_test and not _answered(meta, "tested_on"):
+        return ["`tested_on` must name the texts or words you kept aside to test this claim, and how many of them it explained. If "
+                "there was nothing to keep aside, such as when no reading is claimed, say that instead"]
     return []
 
 

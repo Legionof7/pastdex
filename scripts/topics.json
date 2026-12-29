@@ -1,22 +1,26 @@
 {
-  "scripts": {
-    "label": "Scripts",
-    "description": "Undeciphered writing, sign values, and how writing systems work."
+  "language": {
+    "label": "Language",
+    "description": "How people spoke and wrote: undeciphered scripts, lost languages, and word origins."
   },
-  "texts": {
-    "label": "Texts",
-    "description": "Inscriptions, tablets, papyri, manuscripts, and lost works."
+  "ideas": {
+    "label": "Ideas",
+    "description": "What people believed and knew: lost books, myths, religion, and early science."
   },
-  "languages": {
-    "label": "Languages",
-    "description": "Word origins, lost languages, and how languages are related."
+  "power": {
+    "label": "Power",
+    "description": "Who ruled and what they fought over: rulers, laws, wars, and fallen states."
   },
-  "objects": {
-    "label": "Objects",
-    "description": "Tools, art, coins, and what they are made of."
+  "trade": {
+    "label": "Trade",
+    "description": "How people connected: money, goods, routes, and ships."
   },
-  "history": {
-    "label": "History",
-    "description": "Past events, dates, people, lost places, and corrected records."
+  "craft": {
+    "label": "Craft",
+    "description": "What people made and how: tools, art, instruments, and lost techniques."
+  },
+  "lives": {
+    "label": "Lives",
+    "description": "Who people were: families, migrations, work, and forgotten names."
   }
 }

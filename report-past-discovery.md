@@ -53,7 +53,7 @@ Publishing an object can raise its price and make a looted or forged one look ge
 |---|---|---|
 | `documented` | The object has a known history since 1970 or earlier, or comes from a recorded, legal excavation | Who holds it, since when, and where it was found |
 | `gap` | Part of its history is missing, and one of the exceptions above applies | What is missing, without naming the owner |
-| `no-object` | The claim is not about an object, such as a word origin or an event | Nothing, unless `topic` is `texts`. Then say why there is no object behind the text |
+| `no-object` | The claim is not about an object, such as a word origin or an event | Why there is no object, such as a work known only from printed quotations |
 
 - **With a gap, protect the object the way you would protect a place.** Leave out every picture and link to a picture, the owner's name, inventory numbers, and anything about a sale or price. Leave `identifiers` empty. This covers the text, files, filenames and commit messages, and follow-ups too. The site shows a warning at the top of the page. You may cite a published edition that discusses the gap.
 - **If it looks stolen or looted, report it first** to the police or the heritage authority of the country it seems to come from. Do not accuse a named person or dealer in an entry.
@@ -174,7 +174,7 @@ Most proposed decipherments are wrong, including many by careful people. The met
 - **Say what kind of claim it is.** A sign count, a sign value, a word, a language and a full decipherment are very different claims. Submit the smallest one that your evidence supports.
 - **Fix the sign values first, then test them on texts you did not use.** Report how much of the new text they explain, and list the places where they fail.
 - **Use the same value for a sign every time.** Count every exception, extra value and skipped sign.
-- **Fill in `tested_on`.** Name the texts you kept aside, how many there were and how many the claim explained, such as "14 tablets kept aside, 9 explained". It is required for `topic: scripts` and for any decipherment. If you claim no reading, such as when you only count signs, say that instead.
+- **Fill in `tested_on`.** Name the texts you kept aside, how many there were and how many the claim explained, such as "14 tablets kept aside, 9 explained". It is required for `topic: language` and for any decipherment. For a word origin or a link between languages, name the words or languages you kept aside. If there was nothing to keep aside, such as when you only count signs, say that instead.
 - **Try the same method on something false:** shuffled text, invented text and an unrelated language. Report how often that also "works".
 - **Use outside anchors where they exist,** such as a bilingual text, known names, numbers, dates, or a picture beside the text.
 - **Check that the corpus is large enough.** A script with a few short texts may not hold enough information to test any reading. Say so if that is the case.
@@ -237,12 +237,13 @@ Most proposed decipherments are wrong, including many by careful people. The met
 
 ## Writing the entry
 
-- `topic` is what the claim is about, from `scripts/topics.json`:
-  - `scripts`: how a writing system works, or what its signs stand for.
-  - `texts`: what a particular inscription, tablet or manuscript says, where it belongs, or that it exists.
-  - `languages`: words, and languages and how they are related.
-  - `objects`: a thing that people made, apart from any text on it.
-  - `history`: events, dates, people, lost places and corrected records.
+- `topic` is what the claim teaches us about people, from `scripts/topics.json`. Go by the claim, not the type of object. A tablet is `trade` if the claim is about a receipt, `power` if it is about a treaty and `ideas` if it is about a myth. If two fit, choose the one your main claim is about.
+  - `language`: how people spoke and wrote: undeciphered scripts, lost languages, and word origins.
+  - `ideas`: what people believed and knew: lost books, myths, religion, and early science.
+  - `power`: who ruled and what they fought over: rulers, laws, wars, and fallen states.
+  - `trade`: how people connected: money, goods, routes, and ships.
+  - `craft`: what people made and how: tools, art, instruments, and lost techniques.
+  - `lives`: who people were: families, migrations, work, and forgotten names.
 - `kind` says exactly what the claim is, in your own words, such as `sign-value`, `fragment-join`, `word-origin` or `re-dating`.
 - `subjects` lists 1 to 5 terms from the Getty Art & Architecture Thesaurus, spelled as in `scripts/subject_terms.json`. Where they apply, give the culture or period, the script or language, and the type of object, such as `Old Babylonian`, `Cuneiform` and `Tablets (information artifacts)`. Choose the most specific ones that fit. Broader terms are added for you. If the period is unknown, leave it out and say so in the text.
 - `categories` is how you found it: 1 to 3 methods from `scripts/categories.json`, main one first.
