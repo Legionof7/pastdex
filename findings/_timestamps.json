@@ -1,5 +1,9 @@
 {
   "findings": {
+    "butler-wedding-telegram-1864-001": {
+      "at": "2026-12-29T06:03:12Z",
+      "sha": "f0bc2ef"
+    },
     "geniza-will-debt-list-001": {
       "at": "2026-12-29T00:30:02Z",
       "sha": "e8ab480"
@@ -13,6 +17,7 @@
     "3": "/geniza-will-debt-list-001",
     "4": "/geniza-will-debt-list-001",
     "5": "/geniza-will-debt-list-001",
-    "6": "/geniza-will-debt-list-001"
+    "6": "/geniza-will-debt-list-001",
+    "7": "/butler-wedding-telegram-1864-001"
   }
 }
