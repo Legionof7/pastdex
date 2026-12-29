@@ -298,6 +298,20 @@ class CheckerTests(unittest.TestCase):
             self.write("crater", **fields)
             self.assertFails(text)
 
+    def test_tables(self):
+        good = dict(columns=["Form", "Date"], rows=[["kanna", "about 1200 BCE"], ["canna", 50]], mark=[2], caption="From two dictionaries")
+        self.write("crater", viewer="table", viewer_data=dict(table=good))
+        self.assertPasses()
+        for change, text in [(dict(columns=["Form"]), "2 to 5 names"), (dict(columns=["", "Date"]), "2 to 5 names"), (dict(rows=[]), "1 to 30 rows"),
+                             (dict(rows=[["a"]], mark=[]), "row 1 needs 2 cells"), (dict(rows=[["a", None]], mark=[]), "row 1 needs 2 cells"),
+                             (dict(mark=[3]), "counted from 1"), (dict(mark=[True]), "counted from 1"), (dict(caption=5), "`viewer_data.table.caption`"), (dict(title="x"), "can have `mark`")]:
+            self.write("crater", viewer="table", viewer_data=dict(table={**good, **change}))
+            self.assertFails(text)
+        self.write("crater", viewer="data-plot", viewer_data=dict(table=good))
+        self.assertFails("needs `viewer: table`")
+        self.write("crater", viewer="table", viewer_data=dict(table=good), location="withheld", region="Demo region", coords=None)
+        self.assertFails("cannot be used for a withheld find")
+
     def test_a_larger_copy_for_zooming(self):
         self.attach("figure.webp", b"RIFF", slug="crater", folder="assets")
         large = self.attach("figure-large.webp", b"x" * 400 * 1024, slug="crater", folder="assets")

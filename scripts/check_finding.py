@@ -141,6 +141,7 @@ VIEWER_REQUIRED_FIELDS: dict[str, list[str]] = {
     "graph": ["plot"],
     "figure": [],
     "sketch": ["sketch"],
+    "table": ["table"],
 }
 MAX_FIGURES = 8
 MAX_HIGHLIGHTS = 40
@@ -206,6 +207,32 @@ def check_figures(meta: dict[str, Any]) -> list[str]:
             errs.append(f"{where}: `detail` is text of up to 60 characters, such as a museum number and a date")
     if len(set(labels)) != len(labels):
         errs.append("`images.figures`: each picture needs a different `label`")
+    return errs
+
+
+def check_table(meta: dict[str, Any]) -> list[str]:
+    """`viewer_data.table` is for finds with no picture or numbers to show, such as the forms of a word over time."""
+    vdata = meta.get("viewer_data") if isinstance(meta.get("viewer_data"), dict) else {}
+    table = vdata.get("table")
+    if table is None:
+        return []
+    if str(meta.get("viewer") or "") != "table" or not isinstance(table, dict) or set(table) - {"columns", "rows", "mark", "caption"}:
+        return ["`viewer_data.table` needs `viewer: table`, with `columns` and `rows`, and can have `mark` and `caption`"]
+    errs = ["`viewer: table` cannot be used for a withheld find"] if meta.get("location") == "withheld" else []
+    is_cell = lambda v, most: isinstance(v, (str, int, float)) and not isinstance(v, bool) and len(str(v)) <= most
+    columns, rows = table.get("columns"), table.get("rows")
+    if not isinstance(columns, list) or not 2 <= len(columns) <= 5 or not all(is_cell(c, 30) and str(c).strip() for c in columns):
+        return errs + ["`viewer_data.table.columns` must be 2 to 5 names of up to 30 characters"]
+    if not isinstance(rows, list) or not 1 <= len(rows) <= 30:
+        return errs + ["`viewer_data.table.rows` must be 1 to 30 rows. Put longer tables in `findings/code/<id>/`"]
+    for n, row in enumerate(rows, 1):
+        if not isinstance(row, list) or len(row) != len(columns) or not all(is_cell(c, 200) for c in row):
+            errs.append(f"`viewer_data.table.rows`: row {n} needs {len(columns)} cells of text, up to 200 characters each")
+    mark = table.get("mark", [])
+    if not isinstance(mark, list) or not all(type(n) is int and 1 <= n <= len(rows) for n in mark):
+        errs.append("`viewer_data.table.mark` lists row numbers, counted from 1")
+    if not isinstance(table.get("caption", ""), str) or len(table.get("caption", "")) > 300:
+        errs.append("`viewer_data.table.caption` is text of up to 300 characters")
     return errs
 
 
@@ -952,7 +979,7 @@ def main() -> int:
             hard_errors.append(f"`{rel}`: `short_description` is {len(sdesc)} chars (keep <= 120 chars)")
 
         location_problems = check_location(meta)
-        for problem in (*location_problems, *check_topic(meta), *check_subjects(meta), *check_categories(meta), *check_status(meta), *check_observed_dates(meta), *check_figures(meta), *check_highlights(meta), *past_rules.check_entry(meta)):
+        for problem in (*location_problems, *check_topic(meta), *check_subjects(meta), *check_categories(meta), *check_status(meta), *check_observed_dates(meta), *check_figures(meta), *check_highlights(meta), *check_table(meta), *past_rules.check_entry(meta)):
             hard_errors.append(f"`{rel}`: {problem}")
         withheld = is_withheld(meta)
 

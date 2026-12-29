@@ -260,6 +260,7 @@ Most proposed decipherments are wrong, including many by careful people. The met
 | `figure` | A photo or drawing of a text or object, a sign chart, a family tree. Add `highlights` to make it interactive | `images.figure` or `images.figures` | Not if withheld |
 | `before-after` | Two pictures of one thing, such as a page in normal light and in infrared | `images.before` and `images.after` | Not if withheld |
 | `data-plot` (or `graph`) | Sign counts, dates, measurements | `viewer_data.plot.series[*]` with a `label` and `points` as `[x, y]` or `[x, y, yerr]` | Yes, but coarse if withheld |
+| `table` | Word forms, or what each source says. For finds with no picture or numbers | `viewer_data.table` with `columns` and `rows` | No |
 | `sketch` | A withheld place | `sketch` with `shape`, `size_m`, `height_m` and `setting` | Withheld only |
 | `earth-map` | Where published texts or objects were found | `viewer_data.earth_map` with `footprints` or `points` | No |
 | `satellite-cutout` | A place with a public location | `images.cutout`, or `coords` if public | Not if withheld |
@@ -272,6 +273,7 @@ The site draws every label, so entries look alike and stay readable on a phone.
 - **Use one picture for each thing.** Two `figures` sit side by side, and three to eight get tabs. Do not paste separate things into one image.
 - **`label` says what it is in plain words,** such as "Debt list", in up to 30 characters. **`detail` gives the museum number and the date,** such as "T-S NS 325.8, undated", in up to 60.
 - **`figure_caption` is for the credit,** and for anything a reader could get wrong, such as "Not to the same scale".
+- **A drawing is different.** If you draw a sign chart or a family tree, the signs and words that are part of it can stay.
 - **Do not submit a picture of a chart.** Give the numbers to `data-plot` and the site draws it.
 - **Start from the sharpest photo you can use.** This writes both sizes of it: `python3 scripts/picture.py make photo.jpg --out findings/assets/<id>/front.webp`
 
@@ -333,6 +335,24 @@ viewer_data:
 
 Many people will read this on a phone, so keep each label and note short.
 
+#### Show a table
+
+Use `viewer: table` when there is no picture and nothing to measure. It becomes the main display of the entry, its card and its link preview.
+
+```yaml
+viewer: table
+viewer_data:
+  table:
+    columns: ["Source", "Written", "Year it gives"]     # 2 to 5
+    rows:                                               # up to 30
+      - ["City chronicle", "about 1290 CE", "1259 CE"]
+      - ["Tax register", "1262 CE", "1261 CE"]
+    mark: [2]                                           # optional, the rows your claim rests on, counted from 1
+    caption: "The chronicle was written a generation later."   # optional
+```
+
+Keep each cell to a few words. On a phone, every row turns into a small card.
+
 #### Which one fits your find
 
 Find the row for your main claim. Use its `kind` if it fits, so that similar finds can be found together.
@@ -341,7 +361,7 @@ Find the row for your main claim. Use its `kind` if it fits, so that similar fin
 |---|---|---|---|
 | `new-reading` | A sign, word or line read differently, or read for the first time | `highlights` with `text`, and the old reading in `note` | Who read it before, and which signs are damaged |
 | `sign-value` | What a sign, or a whole script, stands for | `highlights` on the sign wherever it appears, or `data-plot` for counts | How many texts you kept aside, and how many it explained |
-| `word-origin` | Where a word or name comes from | A table of the forms in the text, oldest first | The sound changes, and why it is not a loanword or chance |
+| `word-origin` | Where a word or name comes from | `table` of the forms, oldest first | The sound changes, and why it is not a loanword or chance |
 | `language-link` | Two languages that are related | `data-plot`: your score beside random pairs of languages | The word list, set before you looked |
 | `lost-text` | A text, or part of one, that was thought to be gone | `highlights` with `text` and `translation`, one for each line | How you know which work it is |
 | `hidden-text` | Writing seen under other light, or under other writing | `before-after` | How it was imaged and processed |
@@ -350,14 +370,14 @@ Find the row for your main claim. Use its `kind` if it fits, so that similar fin
 | `same-maker` | One scribe, seal, stamp, die or workshop | Two `figures`, with a highlight for each shared detail | How often unrelated objects look this alike |
 | `identification` | Who or what a text or picture is about | `highlights` on the evidence | The other candidates, and why they fit less well |
 | `re-dating` | A new date for a text, object or event | `data-plot`: old and new dates, with error bars | The calendar or calibration curve, and the old date |
-| `event` | Something that happened, or happened differently | `data-plot` for a timeline, `earth-map` for places | Which sources are independent of each other |
-| `source-of-material` | Where a metal, stone, clay or dye came from | `data-plot`: your samples beside the possible sources | Which sources you could not test |
-| `route` | How goods, people or ideas moved | `earth-map` | Which stops are recorded, and which are guesses |
+| `event` | Something that happened, or happened differently | `table`: what each source says, and when it was written. `earth-map` for places | Which sources are independent of each other |
+| `source-of-material` | Where a metal, stone, clay or dye came from | `data-plot`: your samples beside the possible sources, rounded to 2 decimals so the checker does not take them for coordinates | Which sources you could not test |
+| `route` | How goods, people or ideas moved | `earth-map`, which needs `location: public` | Which stops are recorded, and which are guesses |
 | `technique` | How something was made or used | `highlights` on the marks, or `before-after` with a replica | What else could leave the same marks |
 | `forgery` | Something that is not what it claims to be | `highlights` on the signs of it | Who has examined the object itself |
-| `null-result` | A search that found nothing | `data-plot` or a table of what you searched | What you could have missed |
+| `null-result` | A search that found nothing | `data-plot`, or `table` of what you searched | What you could have missed |
 
-For the front and back of an object, or several pages, use `figures`. For copies of a text compared line by line, or a text with no picture, use a table in the text.
+For the front and back of an object, or several pages, use `figures`. For copies of a text compared line by line, use `table`.
 
 If nothing fits, use the closest one and explain the rest in the text.
 

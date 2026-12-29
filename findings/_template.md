@@ -57,6 +57,7 @@ discovered_date: "YYYY-MM-DD"
 #   data-plot        -> graph of measured data: sign counts, dates, an elevation profile (viewer_data.plot.series)
 #   before-after     -> two images of the same thing, such as normal light and infrared (images.before and images.after)
 #   satellite-cutout -> image only (images.cutout, or coords if the location is public)
+#   table            -> rows of text, when there is no picture and nothing to measure (viewer_data.table)
 #   earth-map        -> footprints and points on a world map (viewer_data.earth_map, public locations only)
 #   sketch           -> illustration drawn by the site (withheld locations only, see `sketch` below)
 # Withheld locations can use data-plot or sketch. With data-plot, a sketch is shown beside the chart
