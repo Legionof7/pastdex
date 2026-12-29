@@ -3,10 +3,11 @@
 Two helpers for pictures in a finding. Needs Pillow (`pip install pillow`) and, for `boxes`, PyYAML.
 
   python3 scripts/picture.py join left.jpg right.jpg --labels "Debt list" "Torn will" --out findings/assets/<id>/figure.webp
-      Puts pictures side by side at the same height, labels them, and keeps the file under 150 KB.
+      Puts pictures side by side at the same height and labels them. Writes figure.webp (under 150 KB) and a sharper
+      figure-large.webp (under 500 KB) that the page loads when a reader zooms in. Also works on one picture.
 
   python3 scripts/picture.py boxes findings/<id>.md
-      Draws the entry's `viewer_data.matches` on its picture, with a ruler in percent, so you can see if each box is in the
+      Draws the entry's `viewer_data.highlights` on its picture, with a ruler in percent, so you can see if each box is in the
       right place. Add `--zoom 0 20 50 30` (left, top, width, height in percent) to look closer. The result goes to your
       temporary folder, not into the repository.
 """
@@ -24,8 +25,18 @@ except ImportError:
     sys.exit("This needs Pillow: pip install pillow")
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-MAX_BYTES = 148 * 1024
+MAX_BYTES, MAX_LARGE_BYTES = 148 * 1024, 490 * 1024
 COLOURS = ("#ff5a4f", "#3fc1ff", "#ffd23f", "#6ee787", "#d59bff", "#ff9f45")
+
+
+def save(im: Image.Image, target: pathlib.Path, limit: int) -> None:
+    for quality in range(88, 25, -4):
+        data = io.BytesIO()
+        im.save(data, "WEBP", quality=quality, method=6)
+        if data.tell() <= limit:
+            target.write_bytes(data.getvalue())
+            return
+    sys.exit(f"{target.name} is still over {limit // 1024} KB. Try a smaller --height")
 
 
 def join(paths: list[str], labels: list[str], out: str, height: int) -> pathlib.Path:
@@ -33,30 +44,28 @@ def join(paths: list[str], labels: list[str], out: str, height: int) -> pathlib.
         sys.exit("Give one label for each picture")
     pictures = [Image.open(p).convert("RGB") for p in paths]
     pictures = [im.resize((max(1, round(im.width * height / im.height)), height), Image.LANCZOS) for im in pictures]
-    gap, top = 24, 56 if labels else 0
+    gap, top = height // 50, height // 22 if labels else 0
     sheet = Image.new("RGB", (sum(im.width for im in pictures) + gap * (len(pictures) - 1), height + top), "#181612")
     draw, x = ImageDraw.Draw(sheet), 0
     for n, im in enumerate(pictures):
         sheet.paste(im, (x, top))
         if labels:
-            draw.text((x + 6, 12), labels[n], font=ImageFont.load_default(size=28), fill="#f3f2ee")
+            draw.text((x + top // 9, top // 5), labels[n], font=ImageFont.load_default(size=top // 2), fill="#f3f2ee")
         x += im.width + gap
     target = pathlib.Path(out)
     target.parent.mkdir(parents=True, exist_ok=True)
-    for quality in range(85, 25, -5):
-        data = io.BytesIO()
-        sheet.save(data, "WEBP", quality=quality, method=6)
-        if data.tell() <= MAX_BYTES:
-            target.write_bytes(data.getvalue())
-            return target
-    sys.exit("Still over 150 KB. Try a smaller --height")
+    save(sheet, target.with_name(f"{target.stem}-large.webp"), MAX_LARGE_BYTES)
+    sheet.thumbnail((1400, 1400), Image.LANCZOS)
+    save(sheet, target, MAX_BYTES)
+    return target
 
 
 def boxes(finding: str, zoom: list[float] | None) -> pathlib.Path:
     import yaml
 
     meta = yaml.safe_load(pathlib.Path(finding).read_text(encoding="utf-8").split("---", 2)[1])
-    figure = (meta.get("images") or {}).get("figure")
+    images = meta.get("images") or {}
+    figure = images.get("figure_large") or images.get("figure")
     if not figure:
         sys.exit("The finding has no `images.figure`")
     im = Image.open(ROOT / figure).convert("RGB")
@@ -75,9 +84,9 @@ def boxes(finding: str, zoom: list[float] | None) -> pathlib.Path:
         if top <= v <= top + height:
             draw.line([at(left, v), at(left + width, v)], fill="#ffffff", width=1)
             draw.text((3, at(left, v)[1] + 2), str(v), font=font, fill="#ffffff", stroke_width=2, stroke_fill="#000000")
-    for n, match in enumerate((meta.get("viewer_data") or {}).get("matches") or []):
+    for n, mark in enumerate((meta.get("viewer_data") or {}).get("highlights") or []):
         colour = COLOURS[n % len(COLOURS)]
-        for x, y, w, h in match["boxes"]:
+        for x, y, w, h in mark["boxes"]:
             draw.rectangle([at(x, y), at(x + w, y + h)], outline=colour, width=3)
             draw.text((at(x, y)[0] + 5, at(x, y)[1] + 2), str(n + 1), font=font, fill=colour, stroke_width=2, stroke_fill="#000000")
     target = pathlib.Path(tempfile.gettempdir()) / f"{pathlib.Path(finding).stem}-boxes.png"
@@ -92,8 +101,8 @@ def main() -> None:
     one.add_argument("pictures", nargs="+")
     one.add_argument("--labels", nargs="+", default=[])
     one.add_argument("--out", required=True)
-    one.add_argument("--height", type=int, default=1240)
-    two = sub.add_parser("boxes", help="draw a finding's match boxes on its picture")
+    one.add_argument("--height", type=int, default=2000)
+    two = sub.add_parser("boxes", help="draw a finding's highlight boxes on its picture")
     two.add_argument("finding")
     two.add_argument("--zoom", nargs=4, type=float, metavar=("LEFT", "TOP", "WIDTH", "HEIGHT"))
     args = ap.parse_args()

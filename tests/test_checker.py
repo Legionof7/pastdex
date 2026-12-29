@@ -277,23 +277,46 @@ class CheckerTests(unittest.TestCase):
         self.write("crater", "![Front](https://example.org/a)")
         self.assertPasses()
 
-    def test_matches_on_a_picture(self):
+    def test_highlights_on_a_picture(self):
         self.attach("figure.webp", b"RIFF", slug="crater", folder="assets")
         base = dict(viewer="figure", images=dict(figure="findings/assets/crater/figure.webp"))
-        entry = lambda *boxes, label="Same name": dict(**base, viewer_data=dict(matches=[dict(label=label, boxes=list(boxes))]))
+        entry = lambda *boxes, label="Same name": dict(**base, viewer_data=dict(highlights=[dict(label=label, boxes=list(boxes))]))
         self.write("crater", **entry([0, 0, 50, 12.5], [60, 40, 40, 60]))
         self.assertPasses()
+        self.write("crater", **base, viewer_data=dict(highlights=[dict(label="a", boxes=[[1, 1, 5, 5]], note="Why", doubtful=True)]))
+        self.assertPasses()
         for fields, text in [
-            (dict(viewer="figure", viewer_data=dict(matches=[dict(label="a", boxes=[[1, 1, 5, 5]])])), "needs `viewer: figure` and a picture"),
-            (dict(**base, viewer_data=dict(matches=[])), "must be a list of 1 to"), (dict(**base, viewer_data=dict(matches="a")), "must be a list of 1 to"),
-            (dict(**base, viewer_data=dict(matches=["a"])), "needs a `label`"), (entry([1, 1, 5, 5], label=" "), "needs a `label`"),
+            (dict(viewer="figure", viewer_data=dict(highlights=[dict(label="a", boxes=[[1, 1, 5, 5]])])), "needs `viewer: figure` and a picture"),
+            (dict(**base, viewer_data=dict(highlights=[])), "must be a list of 1 to"), (dict(**base, viewer_data=dict(highlights="a")), "must be a list of 1 to"),
+            (dict(**base, viewer_data=dict(highlights=["a"])), "needs a `label`"), (entry([1, 1, 5, 5], label=" "), "needs a `label`"),
             (entry(), "needs `boxes`"), (entry([1, 1, 5]), "four numbers"), (entry([1, 1, "5", 5]), "four numbers"),
             (entry([1, 1, float("nan"), 5]), "four numbers"), (entry([1, 1, True, 5]), "four numbers"),
             (entry([60, 1, 50, 5]), "outside the picture"), (entry([-1, 1, 5, 5]), "outside the picture"), (entry([1, 1, 0, 5]), "outside the picture"),
             (entry([0.1, 0.2, 0.3, 0.05]), "not fractions"),
+            *((dict(**base, viewer_data=dict(highlights=[{"label": "a", "boxes": [[1, 1, 5, 5]], **more}])), text) for more, text in [
+                (dict(note=3), "`note` is text"), (dict(note="x" * 301), "`note` is text"), (dict(doubtful="yes"), "`doubtful` is"), (dict(colour="red"), "unknown field(s) colour")]),
         ]:
             self.write("crater", **fields)
             self.assertFails(text)
+
+    def test_a_larger_copy_for_zooming(self):
+        self.attach("figure.webp", b"RIFF", slug="crater", folder="assets")
+        large = self.attach("figure-large.webp", b"x" * 400 * 1024, slug="crater", folder="assets")
+        self.attach("big.webp", b"x", slug="crater", folder="assets")
+        folder = "findings/assets/crater/"
+        marks = dict(highlights=[dict(label="Same name", boxes=[[1, 1, 5, 5]])])
+        entry = lambda name, vdata=marks: dict(viewer="figure", images=dict(figure=f"{folder}figure.webp", figure_large=folder + name), viewer_data=vdata)
+        page = self.write("crater", **entry("figure-large.webp"))
+        self.assertPasses()
+        self.assertEqual(checker.check_hygiene([large]), [])
+        for fields, text in [(entry("figure-large.webp", {}), "only used with"), (entry("big.webp"), "must end in"), (entry("no-large.webp"), "not found"),
+                             ({**entry("figure-large.webp"), **self.GAP}, "picture")]:
+            self.write("crater", **fields)
+            self.assertFails(text, page)
+        large.write_bytes(b"x" * 501 * 1024)
+        self.write("crater", **entry("figure-large.webp"))
+        self.assertFails("exceeds 500 KB", page)
+        self.assertIn("500 KB limit", checker.check_hygiene([large])[0])
 
     def test_gaps_hide_the_owner_and_the_sale(self):
         self.write("crater", **self.GAP, identifiers=["Museum 123"])

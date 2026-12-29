@@ -36,6 +36,7 @@ images:
   after_label: null
   width_m: null
   figure: "findings/assets/geniza-will-debt-list-001/manuscripts.webp"
+  figure_large: "findings/assets/geniza-will-debt-list-001/manuscripts-large.webp"
   figure_caption: "Photos: Cambridge University Library. Shown with permission, not covered by this entry's license. Not to the same scale."
 coords:
   lat_deg: null
@@ -63,23 +64,35 @@ summary_rows:
   - label: "Specialist review"
     value: "None yet"
 viewer_data:
-  matches:   # [left, top, width, height] in percent of the picture: first in the list, then in the will
+  highlights:   # first box: the list. Second box: the will
     - label: "Manṣūr b. al-Nāʾila, 14 dinars"
       boxes: [[5.5, 24.3, 42.6, 5.9], [70.5, 36.4, 19, 3.2]]
+      note: "The list corrects 24 to 14, and the will has 14."
     - label: "Futūḥ, amount torn away"
       boxes: [[19.8, 30.4, 27.9, 6], [62.6, 35.4, 7.9, 3.1]]
     - label: "Indian indigo, 28 dinars"
       boxes: [[5.3, 36, 42.3, 7.3], [63.2, 37.7, 17, 3.2]]
     - label: "b. Duwayra (name torn away), 8 dinars"
       boxes: [[17.4, 44, 30.2, 6], [77.6, 40.5, 10.4, 2.6]]
+      note: "Matched by its position and amount only."
     - label: "Sayyid al-Ahl al-Qāhirī, amount torn away"
       boxes: [[14.5, 50, 33, 6.7], [63.5, 39.2, 13.6, 2.9]]
     - label: "Abū l-Ḥasan al-Qāhirī, 60 silver dirhams"
       boxes: [[14.1, 57, 33.3, 7], [76.5, 43, 12.5, 2.5]]
+      note: "Only the end of the name survives in the will."
     - label: "Makārim al-Maḥallī, amount torn away"
       boxes: [[8.2, 62.8, 39.2, 8.6], [64.4, 41.9, 11.6, 2.6]]
     - label: "Muʿammar al-Qalyūbī, 76 dinars"
       boxes: [[12.7, 70, 34.1, 6.9], [68.5, 45.1, 20.2, 3.1]]
+      note: "The list corrects 80 to 76, and the will has 76."
+    - label: "Bahā b. Mufaḍḍal"
+      boxes: [[7.5, 14.2, 39.7, 10.3], [63.5, 33.2, 6.7, 2.4]]
+      note: "Goitein read this name in the will, but the word is damaged. Not counted as a match."
+      doubtful: true
+    - label: "Mufaḍḍal or Dāwūd b. Abū Ghālib"
+      boxes: [[9.6, 80, 36.8, 7.4], [73.8, 47, 14.8, 3.1]]
+      note: "The list has Mufaḍḍal, but the will seems to read Dāwūd. Not counted as a match."
+      doubtful: true
 reproduce:
   command: "python3 findings/code/geniza-will-debt-list-001/check_match.py PGP_TEXT_DIR PGP_METADATA_DIR"
   files:

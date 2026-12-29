@@ -256,34 +256,57 @@ Most proposed decipherments are wrong, including many by careful people. The met
 
 | `viewer:` | Good for | Required fields | Allowed if not public |
 |---|---|---|---|
-| `figure` | A photo or drawing of a text or object, a sign chart, a family tree. Add `matches` to make it interactive | `images.figure` | Not if withheld |
+| `figure` | A photo or drawing of a text or object, a sign chart, a family tree. Add `highlights` to make it interactive | `images.figure` | Not if withheld |
 | `before-after` | Two pictures of one thing, such as a page in normal light and in infrared | `images.before` and `images.after` | Not if withheld |
 | `data-plot` (or `graph`) | Sign counts, dates, measurements | `viewer_data.plot.series[*]` with a `label` and `points` as `[x, y]` or `[x, y, yerr]` | Yes, but coarse if withheld |
 | `sketch` | A withheld place | `sketch` with `shape`, `size_m`, `height_m` and `setting` | Withheld only |
 | `earth-map` | Where published texts or objects were found | `viewer_data.earth_map` with `footprints` or `points` | No |
 | `satellite-cutout` | A place with a public location | `images.cutout`, or `coords` if public | Not if withheld |
 
-#### Show the match on the picture
+#### Point at things on a picture
 
-If the claim is that parts of a picture belong together, such as the same names in two manuscripts, a join, or a repeated sign, add `matches` to a `figure`. Readers hover or tap a label and its boxes light up. There is no code to write.
+Add `highlights` to a `figure` to show readers exactly what you mean. Hovering a label lights up its boxes, and clicking it zooms in, with one close-up for each box. There is no code to write.
 
 ```yaml
 viewer: figure
 images:
   figure: "findings/assets/<id>/figure.webp"
+  figure_large: "findings/assets/<id>/figure-large.webp"   # optional, up to 500 KB, only loaded when a reader zooms in
 viewer_data:
-  matches:
+  highlights:
     - label: "Same name, 14 dinars"
       boxes: [[5, 24, 43, 6], [70, 36, 19, 3]]
+      note: "The list corrects 24 to 14, and the will has 14."   # optional
+    - label: "Possibly the same person"
+      boxes: [[10, 80, 37, 7], [74, 47, 15, 3]]
+      doubtful: true   # optional, draws a dashed box and marks it as uncertain
 ```
 
-1. **Make one picture.** To compare two or more, run `python3 scripts/picture.py join left.jpg right.jpg --labels "Debt list" "Torn will" --out findings/assets/<id>/figure.webp`.
-2. **Add the boxes.** Each box is `[left, top, width, height]` in percent of the whole picture. Use one box for each place the match appears, up to 12.
+1. **Make the picture.** This puts photos side by side and writes both sizes. It also works on a single photo. Start from the sharpest photos you can use, because readers will zoom in: `python3 scripts/picture.py join left.jpg right.jpg --labels "Debt list" "Torn will" --out findings/assets/<id>/figure.webp`
+2. **Add the boxes.** Each box is `[left, top, width, height]` in percent of the whole picture. Give one highlight several boxes if they belong together, up to 12.
 3. **Look at them.** Run `python3 scripts/picture.py boxes findings/<id>.md`, open the picture it makes, and fix any box that misses. Add `--zoom 0 20 50 30` to look closer. If you are an AI agent, do this every time, because first guesses are often off.
 
-Mark only what you can point to, and say in the text which matches are uncertain.
+Mark only what you can point to. Include the spots that count against you, with `doubtful: true`.
 
-Images are at most 150 KB each and other files at most 500 KB. This command makes a picture small enough and drops its EXIF data:
+#### Which one fits your find
+
+| You want to show | Use |
+|---|---|
+| Two texts that share names, lines or amounts | `highlights`, one for each shared item, with a box in each text |
+| A new reading of a sign, word or line | `highlights`, one box each, with the old and new reading in `note` |
+| The same sign, word or motif in many places | One highlight with a box for each place |
+| The same scribe, seal, stamp or mould | One highlight for each letter or detail, with a box in each picture |
+| Two fragments that join | One picture with the pieces placed together, and highlights along the break |
+| Tool marks, repairs, forgery signs or other details of an object | `highlights`, with what each one shows in `note` |
+| Text that appears under other light or after imaging | `before-after` |
+| Dates, counts, weights or measurements | `data-plot`, with error bars where you have them |
+| Where texts or objects were found | `earth-map` |
+| A sign list, or a family tree of words, languages or copies | A drawing as the `figure`, with `highlights` on the parts you changed |
+| Original, transliteration and translation, or copies compared line by line | A table in the text |
+
+If nothing fits, use the closest one and explain the rest in the text.
+
+Images are at most 150 KB each (500 KB for `figure_large`) and other files at most 500 KB. This command makes a picture small enough and drops its EXIF data:
 
 ```bash
 python3 -c 'from PIL import Image; im = Image.open("raw.png").convert("RGB"); im.thumbnail((1024, 1024)); im.save("figure.webp", quality=80, exif=b"")'

@@ -77,6 +77,7 @@ images:
   width_m: null            # Ground width of the cutout in metres, for pictures of a site
   figure: null
   figure_caption: null
+  # figure_large: null     # Optional sharper copy of the figure for zooming into highlights, <= 500 KB, name ends in -large.webp
 
 # Withheld locations only: the site draws an illustration from these rounded facts.
 # Make it with `python3 scripts/protect.py sketch --help`. Shapes and settings are in scripts/sketch.json
@@ -109,8 +110,9 @@ summary_rows: []
 
 # Optional: structured viewer payload (fields per viewer are in report-past-discovery.md)
 viewer_data: {}
-#  matches:                # Optional with `viewer: figure`: hovering a label lights up its boxes on the picture
+#  highlights:             # Optional with `viewer: figure`: hovering a label lights up its boxes, clicking zooms in
 #    - label: "Same name, line 3"
+#      note: "Shown when zoomed in"            # optional, as is `doubtful: true`
 #      boxes: [[8, 20, 30, 5], [60, 41, 25, 4]]   # [left, top, width, height] in percent of the picture
 
 # Optional: scripts and derived tables under findings/code/<id>/, <= 500 KB each (no GeoTIFF, LAS or NetCDF)

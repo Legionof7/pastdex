@@ -142,9 +142,9 @@ VIEWER_REQUIRED_FIELDS: dict[str, list[str]] = {
     "figure": [],
     "sketch": ["sketch"],
 }
-MAX_MATCHES = 40
+MAX_HIGHLIGHTS = 40
 PICTURE_VIEWERS = {"satellite-cutout", "before-after", "figure"}
-PICTURE_FIELDS = ("cutout", "cutouts", "figure", "before", "after")
+PICTURE_FIELDS = ("cutout", "cutouts", "figure", "figure_large", "before", "after")
 
 
 def finite_number(value: Any) -> bool:
@@ -179,25 +179,34 @@ def check_plot_series(series: list[Any], rel: str, prefix: str) -> list[str]:
     return errs
 
 
-def check_matches(meta: dict[str, Any]) -> list[str]:
-    """`viewer_data.matches` puts hoverable boxes on `images.figure`: [left, top, width, height] in percent of the picture."""
+def check_highlights(meta: dict[str, Any]) -> list[str]:
+    """`viewer_data.highlights` puts hoverable boxes on `images.figure`: [left, top, width, height] in percent of the picture."""
     vdata = meta.get("viewer_data") if isinstance(meta.get("viewer_data"), dict) else {}
-    matches = vdata.get("matches")
-    if matches is None:
+    highlights = vdata.get("highlights")
+    if highlights is None:
         return []
     images = meta.get("images") if isinstance(meta.get("images"), dict) else {}
     if not images.get("figure") or str(meta.get("viewer") or "") != "figure":
-        return ["`viewer_data.matches` needs `viewer: figure` and a picture in `images.figure`"]
-    if not isinstance(matches, list) or not 1 <= len(matches) <= MAX_MATCHES:
-        return [f"`viewer_data.matches` must be a list of 1 to {MAX_MATCHES} matches"]
+        return ["`viewer_data.highlights` needs `viewer: figure` and a picture in `images.figure`"]
+    if not isinstance(highlights, list) or not 1 <= len(highlights) <= MAX_HIGHLIGHTS:
+        return [f"`viewer_data.highlights` must be a list of 1 to {MAX_HIGHLIGHTS} highlights"]
     errs: list[str] = []
     sizes: list[float] = []
-    for n, match in enumerate(matches):
-        where = f"`viewer_data.matches[{n}]`"
-        label = match.get("label") if isinstance(match, dict) else None
+    for n, mark in enumerate(highlights):
+        where = f"`viewer_data.highlights[{n}]`"
+        label = mark.get("label") if isinstance(mark, dict) else None
         if not isinstance(label, str) or not 1 <= len(label.strip()) <= 100:
             errs.append(f"{where} needs a `label` of up to 100 characters")
-        boxes = match.get("boxes") if isinstance(match, dict) else None
+        if isinstance(mark, dict):
+            note = mark.get("note", "")
+            if not isinstance(note, str) or len(note) > 300:
+                errs.append(f"{where}: `note` is text of up to 300 characters")
+            if not isinstance(mark.get("doubtful", False), bool):
+                errs.append(f"{where}: `doubtful` is `true` or `false`")
+            extra = sorted(map(str, set(mark) - {"label", "boxes", "note", "doubtful"}))
+            if extra:
+                errs.append(f"{where}: unknown field(s) {', '.join(extra)}. Use `label`, `boxes`, `note` and `doubtful`")
+        boxes = mark.get("boxes") if isinstance(mark, dict) else None
         if not isinstance(boxes, list) or not 1 <= len(boxes) <= 12:
             errs.append(f"{where} needs `boxes`, a list of 1 to 12 boxes like [left, top, width, height]")
             continue
@@ -210,7 +219,7 @@ def check_matches(meta: dict[str, Any]) -> list[str]:
             if left < 0 or top < 0 or width <= 0 or height <= 0 or left + width > 100 or top + height > 100:
                 errs.append(f"{where}: a box goes outside the picture. The numbers are percentages from 0 to 100")
     if sizes and max(sizes) <= 1:
-        errs.append("`viewer_data.matches`: boxes are percentages from 0 to 100, not fractions from 0 to 1")
+        errs.append("`viewer_data.highlights`: boxes are percentages from 0 to 100, not fractions from 0 to 1")
     return errs
 
 
@@ -592,7 +601,10 @@ def check_hygiene(paths: list[pathlib.Path]) -> list[str]:
         size = p.stat().st_size
         ext = p.suffix.lower()
         if ext in ALLOWED_IMAGE_EXTS:
-            if size > MAX_IMAGE_BYTES:
+            if p.stem.endswith("-large"):
+                if size > MAX_FILE_BYTES:
+                    errs.append(f"`{p}`: image size {size/1024:.0f} KB exceeds the 500 KB limit for a `figure_large` picture")
+            elif size > MAX_IMAGE_BYTES:
                 errs.append(
                     f"`{p}`: image size {size/1024:.0f} KB exceeds 150 KB cutout limit "
                     f"(compress to 512x512 WebP q=82 or JPEG q=85 for public git scale)"
@@ -894,7 +906,7 @@ def main() -> int:
             hard_errors.append(f"`{rel}`: `short_description` is {len(sdesc)} chars (keep <= 120 chars)")
 
         location_problems = check_location(meta)
-        for problem in (*location_problems, *check_topic(meta), *check_subjects(meta), *check_categories(meta), *check_status(meta), *check_observed_dates(meta), *check_matches(meta), *past_rules.check_entry(meta)):
+        for problem in (*location_problems, *check_topic(meta), *check_subjects(meta), *check_categories(meta), *check_status(meta), *check_observed_dates(meta), *check_highlights(meta), *past_rules.check_entry(meta)):
             hard_errors.append(f"`{rel}`: {problem}")
         withheld = is_withheld(meta)
 
@@ -918,6 +930,18 @@ def main() -> int:
                     ref = str(item.get("src") or item.get("url") or item.get("path") or "").strip()
                     if ref:
                         img_refs.append((f"images.cutouts[{idx}]", ref))
+
+        large_ref = str(images.get("figure_large") or "").strip()
+        if large_ref:
+            large_path = (REPO_ROOT / large_ref.lstrip("./")).resolve()
+            if not vdata.get("highlights"):
+                hard_errors.append(f"`{rel}`: `images.figure_large` is only used with `viewer_data.highlights`")
+            if not large_path.stem.endswith("-large") or large_path.suffix.lower() not in ALLOWED_IMAGE_EXTS:
+                hard_errors.append(f"`{rel}`: the `images.figure_large` filename must end in `-large.webp`, `.jpg` or `.png`")
+            elif not large_path.is_relative_to(REPO_ROOT) or not large_path.is_file():
+                hard_errors.append(f"`{rel}`: referenced `images.figure_large` file `{large_ref}` not found in repo")
+            elif large_path.stat().st_size > MAX_FILE_BYTES:
+                hard_errors.append(f"`{rel}`: `images.figure_large` exceeds 500 KB")
 
         for img_label, img_ref in img_refs:
             if not img_ref.startswith(("http://", "https://")):
