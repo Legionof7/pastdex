@@ -4,6 +4,10 @@
       "at": "2026-12-29T20:28:04Z",
       "sha": "b5b82ee"
     },
+    "aspr-eebo-blue-001": {
+      "at": "2026-12-29T20:52:37Z",
+      "sha": "6d76037"
+    },
     "bamboo-annals-double-dawn-001": {
       "at": "2026-12-29T20:39:37Z",
       "sha": "db27653"
@@ -56,6 +60,14 @@
       "at": "2026-12-29T00:30:02Z",
       "sha": "e8ab480"
     },
+    "google-books-english-001": {
+      "at": "2026-12-29T20:52:53Z",
+      "sha": "73950da"
+    },
+    "gutenberg-english-novels-001": {
+      "at": "2026-12-29T20:52:44Z",
+      "sha": "a18a5d7"
+    },
     "haihun-liubo-records-001": {
       "at": "2026-12-29T20:31:11Z",
       "sha": "cba1d9f"
@@ -63,6 +75,10 @@
     "henry-vi-001": {
       "at": "2026-12-29T20:47:10Z",
       "sha": "92a5f0d"
+    },
+    "henslowe-diary-herbert-licences-001": {
+      "at": "2026-12-29T20:52:31Z",
+      "sha": "9ad8e71"
     },
     "heron-didas-papyri-001": {
       "at": "2026-12-29T20:47:29Z",
@@ -262,6 +278,10 @@
     "57": "/dulcert-chart-1339-001",
     "58": "/iliad-odyssey-001",
     "59": "/henry-vi-001",
-    "60": "/islendinga-sogur-001"
+    "60": "/islendinga-sogur-001",
+    "61": "/google-books-english-001",
+    "62": "/gutenberg-english-novels-001",
+    "63": "/aspr-eebo-blue-001",
+    "64": "/henslowe-diary-herbert-licences-001"
   }
 }
