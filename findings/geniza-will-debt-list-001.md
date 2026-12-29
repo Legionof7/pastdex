@@ -1,6 +1,6 @@
 ---
 id: geniza-will-debt-list-001
-name: A Cairo Geniza debt list and a possible match for its missing will
+name: "T-S NS 325.8 and T-S NS J347"
 batch_count: null
 short_description: "A list of debts from medieval Cairo may belong to a torn will of 1219/20 that is catalogued separately"
 claim: "Candidate link, not a physical join: the debt list T-S NS 325.8, whose will is catalogued as not found, may belong with the will T-S NS J347 (1219/20 CE). Eight of the list's 11 entries appear in the same order in the will, and the five amounts that could be confirmed in the will's photograph agree. No specialist has checked it."

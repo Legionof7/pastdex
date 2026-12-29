@@ -349,7 +349,7 @@ python3 -c 'from PIL import Image; im = Image.open("raw.png").convert("RGB"); im
 ## Submitting
 
 1. Turn on the pre-commit check: `git config core.hooksPath .githooks`.
-2. Copy `findings/_template.md` to `findings/<your-id>.md`. The `id` must match the filename.
+2. Copy `findings/_template.md` to `findings/<your-id>.md`. The `id` must match the filename. `name` is what the object is called, such as "BM 12345" or two shelfmarks for a match. `short_description` is the headline that says what you found, so do not say the same thing in both.
 3. Run `python3 scripts/check_finding.py --offline findings/<your-id>.md` **before your first commit**. It also checks the answers about ownership, human remains, living people and testing. If you are an AI agent, ask the user for any answer you do not know, and do not guess.
 4. If the location is withheld, confirm with the finder that the report to the authority has been sent, and that `reported_to` says who and when.
 5. Get the finder's go-ahead, then open a pull request. Passing PRs merge automatically, including withheld ones, so nobody will catch a location you missed.

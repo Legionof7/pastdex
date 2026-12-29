@@ -1,8 +1,8 @@
 ---
 id: example-finding-001    # Must match the filename. No place names if the location is withheld
-name: Example Feature Name
+name: "Example 1234"       # What the object is called: its museum number, shelfmark or usual name (e.g. "BM 12345"). Not a description
 batch_count: null          # Optional integer >= 2 for catalog/batch submissions
-short_description: "Plain-English one-liner shown under the title (e.g. 'Two halves of one clay tablet, held in different museums')"
+short_description: "Plain-English one-liner, shown as the headline (e.g. 'Two halves of one clay tablet, held in different museums')"
 claim: One-sentence statement of the finding
 claim_type: new discovery  # e.g. new discovery, new reading, correction, rediscovery, confirmation, null-result
 kind: unknown              # What the claim is, in your own words: sign-value, fragment-join, word-origin, re-dating...
