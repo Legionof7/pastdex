@@ -8,6 +8,10 @@
       "at": "2026-12-29T20:28:55Z",
       "sha": "50313e4"
     },
+    "beham-prodigal-son-copy-001": {
+      "at": "2026-12-29T20:32:30Z",
+      "sha": "2641929"
+    },
     "boisleux-psalter-hours-001": {
       "at": "2026-12-29T20:31:04Z",
       "sha": "cea2305"
@@ -15,6 +19,10 @@
     "butler-wedding-telegram-1864-001": {
       "at": "2026-12-29T06:03:12Z",
       "sha": "f0bc2ef"
+    },
+    "cwi-database-of-go-games-001": {
+      "at": "2026-12-29T20:32:23Z",
+      "sha": "0106cab"
     },
     "dream-of-the-red-chamber-001": {
       "at": "2026-12-29T20:29:06Z",
@@ -127,6 +135,8 @@
     "29": "/smith-and-the-devil-001",
     "30": "/boisleux-psalter-hours-001",
     "31": "/sahagun-nahuatl-proverbs-001",
-    "32": "/english-cookbooks-001"
+    "32": "/english-cookbooks-001",
+    "33": "/beham-prodigal-son-copy-001",
+    "34": "/cwi-database-of-go-games-001"
   }
 }
