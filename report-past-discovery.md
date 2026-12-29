@@ -288,12 +288,11 @@ viewer_data:
 
 Mark only what you can point to. Include the spots that count against you, with `doubtful: true`.
 
-**Link the text to the picture.** Add `text`, `translation` or both to a highlight, and readers can hover a line to see where it is written. The translation shows when they click, along with the `note`, so the list stays short. Any script works, including right-to-left ones. Mark lost or unclear parts with brackets, as in `[...]`. If you are comparing two things, put one in the `label` and the other in the `text`, and name the second with `text_label`. Do not say the same thing in both. `text_credit` is required and shows under the picture. Start with who transcribed the text, such as you, a scholar or a published edition, then who translated it. Say so if either was an AI.
+**Link the text to the picture.** Add `text`, `translation` or both to a highlight, and readers can hover a line to see where it is written. The translation shows when they click, along with the `note`, so the list stays short. Any script works, including right-to-left ones. Mark lost or unclear parts with brackets, as in `[...]`. If you are comparing two things, put one in the `label` and the other in the `text`, and say in `text_credit` which one the text is from. Do not say the same thing in both. `text_credit` is required and shows under the picture. Start with who transcribed the text, such as you, a scholar or a published edition, then who translated it. Say so if either was an AI.
 
 ```yaml
 viewer_data:
-  text_credit: "Transcribed by A. Scholar (2019). Translated by an AI, not checked by a specialist."
-  text_label: "Will"   # optional, what the text is from
+  text_credit: "Will transcribed by A. Scholar (2019). Translated by an AI, not checked by a specialist."
   highlights:
     - label: "Sayyid al-Ahl al-Qāhirī, 80 dirhams"   # as on the debt list
       boxes: [[14, 50, 33, 7], [63, 39, 14, 3]]

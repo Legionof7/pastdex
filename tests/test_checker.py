@@ -325,8 +325,8 @@ class CheckerTests(unittest.TestCase):
         front, back = dict(label="Front", src=folder + "front.webp", large=folder + "front-large.webp"), dict(label="Back", src=folder + "back.webp")
         mark = dict(label="Line 1", boxes={"Front": [[1, 1, 5, 5]], "Back": [[2, 2, 5, 5]]}, text="שלום", translation="Peace")
 
-        def entry(figures=(front, back), credit="Read and translated by A. Scholar", images=None, source="Tablet", **more):
-            return dict(viewer="figure", images=images or dict(figures=list(figures)), viewer_data=dict(highlights=[{**mark, **more}], text_credit=credit, text_label=source))
+        def entry(figures=(front, back), credit="Read and translated by A. Scholar", images=None, **more):
+            return dict(viewer="figure", images=images or dict(figures=list(figures)), viewer_data=dict(highlights=[{**mark, **more}], text_credit=credit))
         page = self.write("crater", **entry())
         self.assertPasses()
         one = dict(figure=folder + "front.webp")
@@ -336,7 +336,7 @@ class CheckerTests(unittest.TestCase):
             (entry(figures=[front, dict(back, src=folder + "gone.webp")]), "not found"), (entry(figures=[front, dict(back, large=folder + "back.webp")]), "must end in"),
             (entry(images=dict(figures=[front, back], **one)), "not both"), (entry(boxes=[[1, 1, 5, 5]]), "says which one"),
             (entry(boxes={"Side": [[1, 1, 5, 5]]}), "no picture is labelled Side"), (entry(boxes={"Front": [[90, 1, 50, 5]]}), "outside the picture"),
-            (entry(images=one), "needs `boxes`"), (entry(credit=None), "`viewer_data.text_credit` must say"), (entry(text=5), "`text` is text"), (entry(source="x" * 31), "`viewer_data.text_label` says"),
+            (entry(images=one), "needs `boxes`"), (entry(credit=None), "`viewer_data.text_credit` must say"), (entry(text=5), "`text` is text"),
             ({**entry(), **self.GAP}, "picture"),
         ]:
             self.write("crater", **fields)
