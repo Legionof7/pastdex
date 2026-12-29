@@ -288,7 +288,7 @@ viewer_data:
 
 Mark only what you can point to. Include the spots that count against you, with `doubtful: true`.
 
-**Link the text to the picture.** Add `text`, `translation` or both to a highlight, and readers can hover a line to see where it is written. Any script works, including right-to-left ones. Keep unclear letters in brackets, as in `[...]`. `text_credit` is required and shows above the lines. Start with who transcribed the text, such as you, a scholar or a published edition, then who translated it. Say so if either was an AI.
+**Link the text to the picture.** Add `text`, `translation` or both to a highlight, and readers can hover a line to see where it is written. Any script works, including right-to-left ones. Keep unclear letters in brackets, as in `[...]`. `text_credit` is required and shows under the picture. Start with who transcribed the text, such as you, a scholar or a published edition, then who translated it. Say so if either was an AI.
 
 ```yaml
 viewer_data:
