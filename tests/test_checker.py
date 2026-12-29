@@ -19,6 +19,54 @@ import location_guard as guard  # noqa: E402
 LAT, LON = 12.34567, 98.76543
 
 
+class ChartCommandTests(unittest.TestCase):
+    ENTRY = "---\nid: a\nviewer: figure\nviewer_data:\n  highlights:\n    - label: keep\n  plot:\n    old: 1\nname: B\n---\nBody\n"
+
+    def run_chart(self, table: str, *args: str, entry: str | None = None):
+        import chart
+        with tempfile.TemporaryDirectory() as d:
+            e, c = Path(d) / "e.md", Path(d) / "d.csv"
+            e.write_text(entry or self.ENTRY)
+            c.write_text(table)
+            with redirect_stdout(io.StringIO()) as out:
+                chart.main([str(e), str(c), *args])
+                once = e.read_text()
+                chart.main([str(e), str(c), *args])
+            self.assertEqual(once, e.read_text())
+            return yaml.safe_load(once.split("---\n")[1]), once, out.getvalue()
+
+    def test_writes_chart_and_keeps_the_rest(self):
+        meta, text, _ = self.run_chart("t,v,s\n1,2.5,0.1\n2,,0.1\n3,4,0.2\n", "--x", "t=Year", "--y", "v=Depth (m)", "--err", "s")
+        self.assertEqual(meta["viewer"], "data-plot")
+        self.assertEqual(meta["viewer_data"]["highlights"], [{"label": "keep"}])
+        self.assertEqual(meta["viewer_data"]["plot"]["x_label"], "Year")
+        self.assertEqual(meta["viewer_data"]["plot"]["series"][0]["points"], [[1, 2.5, 0.1], [3, 4, 0.2]])
+        self.assertNotIn("old", meta["viewer_data"]["plot"])
+        self.assertEqual(meta["name"], "B")
+        self.assertTrue(text.endswith("---\nBody\n"))
+
+    def test_groups_lines_and_empty_viewer_data(self):
+        meta, _, _ = self.run_chart("t,v,g\n1,2,b\n2,3,c\n3,4,b\n", "--x", "t", "--y", "v", "--by", "g", entry="---\nid: a\nviewer_data: {}\n---\n")
+        self.assertEqual([s["label"] for s in meta["viewer_data"]["plot"]["series"]], ["b", "c"])
+        meta, _, _ = self.run_chart("t,v,m\n2,3,9\n1,2,8\n", "--x", "t", "--y", "v", "--line", "m=Model")
+        self.assertEqual(meta["viewer_data"]["plot"]["series"][1], {"label": "Model", "style": "line", "points": [[1, 8], [2, 9]]})
+
+    def test_lines_keep_only_the_points_that_shape_them(self):
+        rows = "".join(f"{i},{i if i < 50 else 50}\n" for i in range(101))
+        meta, _, _ = self.run_chart("t,v\n" + rows, "--x", "t", "--line", "v")
+        self.assertEqual(meta["viewer_data"]["plot"]["series"][0]["points"], [[0, 0], [50, 50], [100, 50]])
+
+    def test_says_when_it_thins_or_drops(self):
+        meta, _, out = self.run_chart("t,v\n" + "".join(f"{i},{i % 7}\n" for i in range(4000)), "--x", "t", "--y", "v")
+        self.assertEqual(len(meta["viewer_data"]["plot"]["series"][0]["points"]), 1500)
+        self.assertIn("1500 of 4000", out)
+
+    def test_wrong_column_names_the_real_ones(self):
+        with self.assertRaises(SystemExit) as e:
+            self.run_chart("t,v\n1,2\n", "--x", "time", "--y", "v")
+        self.assertIn("t, v", str(e.exception))
+
+
 class CheckerTests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()

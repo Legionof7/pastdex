@@ -265,6 +265,26 @@ Most proposed decipherments are wrong, including many by careful people. The met
 | `earth-map` | Where published texts or objects were found | `viewer_data.earth_map` with `footprints` or `points` | No |
 | `satellite-cutout` | A place with a public location | `images.cutout`, or `coords` if public | Not if withheld |
 
+#### The short version
+
+Pick your row, do that one thing, and leave the design to the site.
+
+| You have | Do this |
+|---|---|
+| A photo of an object or page | Run `scripts/picture.py make`, then point at the evidence with `highlights` |
+| Two photos to compare | The same, with `images.figures` |
+| Numbers | Run `scripts/chart.py` (below). **Never submit a picture of a chart.** |
+| Words, dates or sources to compare | `viewer: table` |
+| A place or route | `viewer: earth-map`, if the location is public |
+
+```bash
+python3 scripts/chart.py findings/<id>.md data.csv --x "year=Year CE" --y "signs=Signs per tablet"
+```
+
+It needs only Python and writes the chart into your entry. Add `--err <column>` for error bars, `--line <column>` for a model or fit, `--by <column>` for one color per group, `--log xy` for log scales, and `--flip y` for a reversed scale. Run it again to replace the chart.
+
+The site handles colors, fonts, labels, dark mode, phones and share images. After you open the pull request, look at `https://pastdex.org/pr/<number>` and fix anything that is hard to read.
+
 #### Keep pictures clean
 
 The site draws every label, so entries look alike and stay readable on a phone.
@@ -274,7 +294,7 @@ The site draws every label, so entries look alike and stay readable on a phone.
 - **`label` says what it is in plain words,** such as "Debt list", in up to 30 characters. **`detail` gives the museum number and the date,** such as "T-S NS 325.8, undated", in up to 60.
 - **`figure_caption` is for the credit,** and for anything a reader could get wrong, such as "Not to the same scale".
 - **A drawing is different.** If you draw a sign chart or a family tree, the signs and words that are part of it can stay.
-- **Do not submit a picture of a chart.** Give the numbers to `data-plot` and the site draws it.
+- **Do not submit a picture of a chart.** Run `scripts/chart.py` on the numbers and the site draws it.
 - **Start from the sharpest photo you can use.** This writes both sizes of it: `python3 scripts/picture.py make photo.jpg --out findings/assets/<id>/front.webp`
 
 ```yaml
