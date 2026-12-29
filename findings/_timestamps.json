@@ -4,6 +4,10 @@
       "at": "2026-12-29T20:28:04Z",
       "sha": "b5b82ee"
     },
+    "bamboo-annals-double-dawn-001": {
+      "at": "2026-12-29T20:39:37Z",
+      "sha": "db27653"
+    },
     "beaune-grape-harvest-series-001": {
       "at": "2026-12-29T20:28:55Z",
       "sha": "50313e4"
@@ -72,6 +76,10 @@
       "at": "2026-12-29T17:21:22Z",
       "sha": "c82b8f2"
     },
+    "mao-kun-map-001": {
+      "at": "2026-12-29T20:39:57Z",
+      "sha": "96b8612"
+    },
     "mul-apin-k16243-k11066-001": {
       "at": "2026-12-29T20:27:58Z",
       "sha": "8f9cd8f"
@@ -88,17 +96,33 @@
       "at": "2026-12-29T20:28:22Z",
       "sha": "dccb538"
     },
+    "rongorongo-tablets-h-p-q-g-k-001": {
+      "at": "2026-12-29T20:39:49Z",
+      "sha": "c6aca3a"
+    },
     "sahagun-nahuatl-proverbs-001": {
       "at": "2026-12-29T20:31:39Z",
       "sha": "9f89ad4"
+    },
+    "shuanghuai-suichao-001": {
+      "at": "2026-12-29T20:39:31Z",
+      "sha": "5ae454f"
     },
     "smith-and-the-devil-001": {
       "at": "2026-12-29T20:30:19Z",
       "sha": "38f516d"
     },
+    "taiping-yulan-001": {
+      "at": "2026-12-29T20:39:43Z",
+      "sha": "f9f3d83"
+    },
     "telegraph-insider-trading-1865-001": {
       "at": "2026-12-29T06:17:08Z",
       "sha": "63553c6"
+    },
+    "voynich-manuscript-001": {
+      "at": "2026-12-29T20:40:04Z",
+      "sha": "a90274c"
     },
     "western-painting-catalogues-001": {
       "at": "2026-12-29T20:22:25Z",
@@ -142,6 +166,12 @@
     "32": "/english-cookbooks-001",
     "33": "/beham-prodigal-son-copy-001",
     "34": "/cwi-database-of-go-games-001",
-    "35": "/nickiforov-list-of-nova-stars-001"
+    "35": "/nickiforov-list-of-nova-stars-001",
+    "36": "/voynich-manuscript-001",
+    "37": "/mao-kun-map-001",
+    "38": "/rongorongo-tablets-h-p-q-g-k-001",
+    "39": "/taiping-yulan-001",
+    "40": "/bamboo-annals-double-dawn-001",
+    "41": "/shuanghuai-suichao-001"
   }
 }
