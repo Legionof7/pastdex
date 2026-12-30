@@ -84,6 +84,10 @@
       "at": "2026-12-29T23:48:45Z",
       "sha": "1998c4f"
     },
+    "greenwich-sunspot-tables-001": {
+      "at": "2026-12-30T08:46:36Z",
+      "sha": "c0fc207"
+    },
     "gutenberg-english-novels-001": {
       "at": "2026-12-29T20:52:44Z",
       "sha": "a18a5d7"
@@ -277,7 +281,12 @@
       "sha": "5eabe9a"
     }
   },
-  "followups": {},
+  "followups": {
+    "goryeosa-solar-eclipses-001/g085-wonjong-year-eleven": {
+      "at": "2026-12-30T08:46:41Z",
+      "sha": "0c7b597"
+    }
+  },
   "followupAssets": {},
   "prs": {
     "1": "/geniza-will-debt-list-001",
@@ -355,6 +364,8 @@
     "73": "/vicksburg-bottle-1863-001",
     "74": "/linear-a-integers-001",
     "75": "/bm36923-antares-001",
-    "76": "/lincoln-late-order-1865-001"
+    "76": "/lincoln-late-order-1865-001",
+    "77": "/goryeosa-solar-eclipses-001#followup-g085-wonjong-year-eleven",
+    "78": "/greenwich-sunspot-tables-001"
   }
 }
