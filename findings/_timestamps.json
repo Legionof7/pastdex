@@ -236,6 +236,10 @@
       "at": "2026-12-29T06:17:08Z",
       "sha": "63553c6"
     },
+    "vicksburg-bottle-1863-001": {
+      "at": "2026-12-30T01:28:50Z",
+      "sha": "010aba8"
+    },
     "visit-from-st-nicholas-001": {
       "at": "2026-12-29T23:48:40Z",
       "sha": "5068e58"
@@ -327,6 +331,7 @@
     "69": "/cipher-bench-2026",
     "70": "/rain-after-bombing-raids-2026",
     "71": "/edh-list-concordance-audit-001",
-    "72": "/rus-chronicles-eclipses-001"
+    "72": "/rus-chronicles-eclipses-001",
+    "73": "/vicksburg-bottle-1863-001"
   }
 }
