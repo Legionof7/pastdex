@@ -12,9 +12,21 @@
       "at": "2026-12-29T20:28:04Z",
       "sha": "b5b82ee"
     },
+    "asjp-word-lists-001": {
+      "at": "2026-12-30T21:08:18Z",
+      "sha": "44e9074"
+    },
     "aspr-eebo-blue-001": {
       "at": "2026-12-29T20:52:37Z",
       "sha": "6d76037"
+    },
+    "baby-name-rise-fall-times-001": {
+      "at": "2026-12-30T21:08:18Z",
+      "sha": "44e9074"
+    },
+    "bach-humdrum-dcmlab-scores-001": {
+      "at": "2026-12-30T21:08:18Z",
+      "sha": "44e9074"
     },
     "bamboo-annals-double-dawn-001": {
       "at": "2026-12-29T20:39:37Z",
@@ -32,6 +44,10 @@
       "at": "2026-12-29T20:32:30Z",
       "sha": "2641929"
     },
+    "beowulf-copyist-style-shift-001": {
+      "at": "2026-12-30T21:08:18Z",
+      "sha": "44e9074"
+    },
     "bm36923-antares-001": {
       "at": "2026-12-30T06:52:41Z",
       "sha": "57d4889"
@@ -44,6 +60,14 @@
       "at": "2026-12-29T06:03:12Z",
       "sha": "f0bc2ef"
     },
+    "by-village-small-names-001": {
+      "at": "2026-12-30T21:08:18Z",
+      "sha": "44e9074"
+    },
+    "chan-barlow-numerals-001": {
+      "at": "2026-12-30T21:08:18Z",
+      "sha": "44e9074"
+    },
     "chinese-folk-songs-essen-001": {
       "at": "2026-12-29T20:40:45Z",
       "sha": "b55d9e5"
@@ -55,6 +79,10 @@
     "cwi-database-of-go-games-001": {
       "at": "2026-12-29T20:32:23Z",
       "sha": "0106cab"
+    },
+    "domesday-book-index-villaris-001": {
+      "at": "2026-12-30T21:08:18Z",
+      "sha": "44e9074"
     },
     "domitian-denarius-dielink-ans-1944-1957": {
       "at": "2026-12-30T09:06:57Z",
@@ -111,6 +139,10 @@
     "haihun-liubo-records-001": {
       "at": "2026-12-29T20:31:11Z",
       "sha": "cba1d9f"
+    },
+    "heirloom-seal-of-the-realm-001": {
+      "at": "2026-12-30T21:08:18Z",
+      "sha": "44e9074"
     },
     "henry-vi-001": {
       "at": "2026-12-29T20:47:10Z",
@@ -176,9 +208,25 @@
       "at": "2026-12-30T01:30:57Z",
       "sha": "588ace1"
     },
+    "linear-a-linear-b-inscriptions-001": {
+      "at": "2026-12-30T21:08:18Z",
+      "sha": "44e9074"
+    },
+    "logan-table-of-clan-tartans-001": {
+      "at": "2026-12-30T21:08:18Z",
+      "sha": "44e9074"
+    },
     "london-bills-mortality-2026": {
       "at": "2026-12-30T00:09:17Z",
       "sha": "7c6d7e8"
+    },
+    "ludii-chess-rules-001": {
+      "at": "2026-12-30T21:08:18Z",
+      "sha": "44e9074"
+    },
+    "ludii-mancala-rules-001": {
+      "at": "2026-12-30T21:08:18Z",
+      "sha": "44e9074"
     },
     "lunar-eclipses-1808-001": {
       "at": "2026-12-30T17:53:37Z",
@@ -196,6 +244,10 @@
       "at": "2026-12-29T20:46:33Z",
       "sha": "7e0b5fc"
     },
+    "medieval-war-chronicles-001": {
+      "at": "2026-12-30T21:08:18Z",
+      "sha": "44e9074"
+    },
     "mudie-invitations-001": {
       "at": "2026-12-30T01:30:57Z",
       "sha": "588ace1"
@@ -207,6 +259,10 @@
     "nickiforov-list-of-nova-stars-001": {
       "at": "2026-12-29T20:32:49Z",
       "sha": "77b739e"
+    },
+    "oil-paintings-1780-1920-001": {
+      "at": "2026-12-30T21:08:18Z",
+      "sha": "44e9074"
     },
     "old-bailey-pages-001": {
       "at": "2026-12-30T01:30:57Z",
@@ -240,6 +296,10 @@
       "at": "2026-12-30T00:09:34Z",
       "sha": "b85eeb0"
     },
+    "rigveda-hymns-001": {
+      "at": "2026-12-30T21:08:18Z",
+      "sha": "44e9074"
+    },
     "roman-coin-hoards-001": {
       "at": "2026-12-29T20:41:04Z",
       "sha": "b941e5f"
@@ -251,6 +311,10 @@
     "rongorongo-tablets-h-p-q-g-k-001": {
       "at": "2026-12-29T20:39:49Z",
       "sha": "c6aca3a"
+    },
+    "royal-game-of-ur-rules-tablet-001": {
+      "at": "2026-12-30T21:08:18Z",
+      "sha": "44e9074"
     },
     "rus-chronicles-eclipses-001": {
       "at": "2026-12-30T00:43:28Z",
@@ -276,6 +340,10 @@
       "at": "2026-12-29T20:30:19Z",
       "sha": "38f516d"
     },
+    "sung-scales-step-order-001": {
+      "at": "2026-12-30T21:08:18Z",
+      "sha": "44e9074"
+    },
     "swainson-weather-folk-lore-001": {
       "at": "2026-12-29T20:46:26Z",
       "sha": "52e9706"
@@ -292,6 +360,10 @@
       "at": "2026-12-29T06:17:08Z",
       "sha": "63553c6"
     },
+    "us-patents-1880-1925-001": {
+      "at": "2026-12-30T21:08:18Z",
+      "sha": "44e9074"
+    },
     "vicksburg-bottle-1863-001": {
       "at": "2026-12-30T01:28:50Z",
       "sha": "010aba8"
@@ -307,6 +379,10 @@
     "western-painting-catalogues-001": {
       "at": "2026-12-29T20:22:25Z",
       "sha": "c9883b8"
+    },
+    "world-loanword-database-001": {
+      "at": "2026-12-30T21:08:18Z",
+      "sha": "44e9074"
     },
     "wwi-loss-bearings-2026": {
       "at": "2026-12-30T00:09:12Z",
@@ -406,6 +482,8 @@
     "83": "/alexander-iii-lampsacus-dielink-ans-berlin",
     "84": "/genizah-biblical-joins-001",
     "85": "/greek-papyri-wording-dates-001",
-    "86": "/lunar-eclipses-1808-001"
+    "86": "/lunar-eclipses-1808-001",
+    "87": "/asjp-word-lists-001",
+    "88": "/bamboo-annals-double-dawn-001"
   }
 }
