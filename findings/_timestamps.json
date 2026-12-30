@@ -40,6 +40,10 @@
       "at": "2026-12-29T20:40:45Z",
       "sha": "b55d9e5"
     },
+    "cipher-bench-2026": {
+      "at": "2026-12-30T00:09:06Z",
+      "sha": "c0ac7ab"
+    },
     "cwi-database-of-go-games-001": {
       "at": "2026-12-29T20:32:23Z",
       "sha": "0106cab"
@@ -136,6 +140,10 @@
       "at": "2026-12-29T17:21:22Z",
       "sha": "c82b8f2"
     },
+    "london-bills-mortality-2026": {
+      "at": "2026-12-30T00:09:17Z",
+      "sha": "7c6d7e8"
+    },
     "mao-kun-map-001": {
       "at": "2026-12-29T20:39:57Z",
       "sha": "96b8612"
@@ -227,6 +235,10 @@
     "western-painting-catalogues-001": {
       "at": "2026-12-29T20:22:25Z",
       "sha": "c9883b8"
+    },
+    "wwi-loss-bearings-2026": {
+      "at": "2026-12-30T00:09:12Z",
+      "sha": "5eabe9a"
     }
   },
   "followups": {},
@@ -297,6 +309,9 @@
     "63": "/aspr-eebo-blue-001",
     "64": "/henslowe-diary-herbert-licences-001",
     "65": "/goryeosa-solar-eclipses-001",
-    "66": "/visit-from-st-nicholas-001"
+    "66": "/visit-from-st-nicholas-001",
+    "67": "/london-bills-mortality-2026",
+    "68": "/wwi-loss-bearings-2026",
+    "69": "/cipher-bench-2026"
   }
 }
