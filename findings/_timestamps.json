@@ -1,5 +1,9 @@
 {
   "findings": {
+    "alexander-iii-lampsacus-dielink-ans-berlin": {
+      "at": "2026-12-30T14:00:35Z",
+      "sha": "30715aa"
+    },
     "antikythera-mechanism-venus-001": {
       "at": "2026-12-29T20:54:20Z",
       "sha": "3610d26"
@@ -167,6 +171,10 @@
     "london-bills-mortality-2026": {
       "at": "2026-12-30T00:09:17Z",
       "sha": "7c6d7e8"
+    },
+    "madrid-lantern-handoff": {
+      "at": "2026-12-30T14:00:41Z",
+      "sha": "cd41907"
     },
     "mao-kun-map-001": {
       "at": "2026-12-29T20:39:57Z",
@@ -381,6 +389,8 @@
     "78": "/greenwich-sunspot-tables-001",
     "79": "/domitian-denarius-dielink-ans-1944-1957",
     "80": "/page-faden-boston-siege-1775-001",
-    "81": "/house-journal-unusual-001"
+    "81": "/house-journal-unusual-001",
+    "82": "/madrid-lantern-handoff",
+    "83": "/alexander-iii-lampsacus-dielink-ans-berlin"
   }
 }
