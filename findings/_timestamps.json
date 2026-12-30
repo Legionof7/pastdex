@@ -180,6 +180,10 @@
       "at": "2026-12-29T20:46:06Z",
       "sha": "0f602e5"
     },
+    "rain-after-bombing-raids-2026": {
+      "at": "2026-12-30T00:09:34Z",
+      "sha": "b85eeb0"
+    },
     "roman-coin-hoards-001": {
       "at": "2026-12-29T20:41:04Z",
       "sha": "b941e5f"
@@ -312,6 +316,7 @@
     "66": "/visit-from-st-nicholas-001",
     "67": "/london-bills-mortality-2026",
     "68": "/wwi-loss-bearings-2026",
-    "69": "/cipher-bench-2026"
+    "69": "/cipher-bench-2026",
+    "70": "/rain-after-bombing-raids-2026"
   }
 }
