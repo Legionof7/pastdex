@@ -84,6 +84,10 @@
       "at": "2026-12-29T00:30:02Z",
       "sha": "e8ab480"
     },
+    "genizah-biblical-joins-001": {
+      "at": "2026-12-30T14:16:41Z",
+      "sha": "bc8bfeb"
+    },
     "google-books-english-001": {
       "at": "2026-12-29T20:52:53Z",
       "sha": "73950da"
@@ -391,6 +395,7 @@
     "80": "/page-faden-boston-siege-1775-001",
     "81": "/house-journal-unusual-001",
     "82": "/madrid-lantern-handoff",
-    "83": "/alexander-iii-lampsacus-dielink-ans-berlin"
+    "83": "/alexander-iii-lampsacus-dielink-ans-berlin",
+    "84": "/genizah-biblical-joins-001"
   }
 }
