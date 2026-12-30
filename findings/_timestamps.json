@@ -200,6 +200,10 @@
       "at": "2026-12-29T20:39:49Z",
       "sha": "c6aca3a"
     },
+    "rus-chronicles-eclipses-001": {
+      "at": "2026-12-30T00:43:28Z",
+      "sha": "e3aea75"
+    },
     "sahagun-nahuatl-proverbs-001": {
       "at": "2026-12-29T20:31:39Z",
       "sha": "9f89ad4"
@@ -322,6 +326,7 @@
     "68": "/wwi-loss-bearings-2026",
     "69": "/cipher-bench-2026",
     "70": "/rain-after-bombing-raids-2026",
-    "71": "/edh-list-concordance-audit-001"
+    "71": "/edh-list-concordance-audit-001",
+    "72": "/rus-chronicles-eclipses-001"
   }
 }
