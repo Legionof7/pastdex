@@ -52,6 +52,10 @@
       "at": "2026-12-29T20:32:23Z",
       "sha": "0106cab"
     },
+    "domitian-denarius-dielink-ans-1944-1957": {
+      "at": "2026-12-30T09:06:57Z",
+      "sha": "4345372"
+    },
     "dream-of-the-red-chamber-001": {
       "at": "2026-12-29T20:29:06Z",
       "sha": "6e397bb"
@@ -195,6 +199,10 @@
     "pacific-navigation-dangers-1866-001": {
       "at": "2026-12-29T20:28:22Z",
       "sha": "dccb538"
+    },
+    "page-faden-boston-siege-1775-001": {
+      "at": "2026-12-30T09:06:51Z",
+      "sha": "711d404"
     },
     "peking-man-police-report-001": {
       "at": "2026-12-29T20:40:51Z",
@@ -366,6 +374,8 @@
     "75": "/bm36923-antares-001",
     "76": "/lincoln-late-order-1865-001",
     "77": "/goryeosa-solar-eclipses-001#followup-g085-wonjong-year-eleven",
-    "78": "/greenwich-sunspot-tables-001"
+    "78": "/greenwich-sunspot-tables-001",
+    "79": "/domitian-denarius-dielink-ans-1944-1957",
+    "80": "/page-faden-boston-siege-1775-001"
   }
 }
