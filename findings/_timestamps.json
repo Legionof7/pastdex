@@ -180,6 +180,10 @@
       "at": "2026-12-30T00:09:17Z",
       "sha": "7c6d7e8"
     },
+    "lunar-eclipses-1808-001": {
+      "at": "2026-12-30T17:53:37Z",
+      "sha": "656365d"
+    },
     "madrid-lantern-handoff": {
       "at": "2026-12-30T14:00:41Z",
       "sha": "cd41907"
@@ -401,6 +405,7 @@
     "82": "/madrid-lantern-handoff",
     "83": "/alexander-iii-lampsacus-dielink-ans-berlin",
     "84": "/genizah-biblical-joins-001",
-    "85": "/greek-papyri-wording-dates-001"
+    "85": "/greek-papyri-wording-dates-001",
+    "86": "/lunar-eclipses-1808-001"
   }
 }
