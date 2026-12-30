@@ -144,6 +144,10 @@
       "at": "2026-12-29T17:21:22Z",
       "sha": "c82b8f2"
     },
+    "linear-a-integers-001": {
+      "at": "2026-12-30T01:30:57Z",
+      "sha": "588ace1"
+    },
     "london-bills-mortality-2026": {
       "at": "2026-12-30T00:09:17Z",
       "sha": "7c6d7e8"
@@ -156,6 +160,10 @@
       "at": "2026-12-29T20:46:33Z",
       "sha": "7e0b5fc"
     },
+    "mudie-invitations-001": {
+      "at": "2026-12-30T01:30:57Z",
+      "sha": "588ace1"
+    },
     "mul-apin-k16243-k11066-001": {
       "at": "2026-12-29T20:27:58Z",
       "sha": "8f9cd8f"
@@ -163,6 +171,10 @@
     "nickiforov-list-of-nova-stars-001": {
       "at": "2026-12-29T20:32:49Z",
       "sha": "77b739e"
+    },
+    "old-bailey-pages-001": {
+      "at": "2026-12-30T01:30:57Z",
+      "sha": "588ace1"
     },
     "old-new-and-no-music-001": {
       "at": "2026-12-29T20:29:01Z",
@@ -227,6 +239,10 @@
     "swainson-weather-folk-lore-001": {
       "at": "2026-12-29T20:46:26Z",
       "sha": "52e9706"
+    },
+    "sydney-shipping-index-001": {
+      "at": "2026-12-30T01:30:57Z",
+      "sha": "588ace1"
     },
     "taiping-yulan-001": {
       "at": "2026-12-29T20:39:43Z",
@@ -332,6 +348,7 @@
     "70": "/rain-after-bombing-raids-2026",
     "71": "/edh-list-concordance-audit-001",
     "72": "/rus-chronicles-eclipses-001",
-    "73": "/vicksburg-bottle-1863-001"
+    "73": "/vicksburg-bottle-1863-001",
+    "74": "/linear-a-integers-001"
   }
 }
