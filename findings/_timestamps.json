@@ -28,6 +28,10 @@
       "at": "2026-12-29T20:32:30Z",
       "sha": "2641929"
     },
+    "bm36923-antares-001": {
+      "at": "2026-12-30T06:52:41Z",
+      "sha": "57d4889"
+    },
     "boisleux-psalter-hours-001": {
       "at": "2026-12-29T20:31:04Z",
       "sha": "cea2305"
@@ -349,6 +353,7 @@
     "71": "/edh-list-concordance-audit-001",
     "72": "/rus-chronicles-eclipses-001",
     "73": "/vicksburg-bottle-1863-001",
-    "74": "/linear-a-integers-001"
+    "74": "/linear-a-integers-001",
+    "75": "/bm36923-antares-001"
   }
 }
