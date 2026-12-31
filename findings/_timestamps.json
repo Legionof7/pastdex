@@ -393,6 +393,10 @@
     "goryeosa-solar-eclipses-001/g085-wonjong-year-eleven": {
       "at": "2026-12-30T08:46:41Z",
       "sha": "0c7b597"
+    },
+    "greenwich-sunspot-tables-001/printed-disk-measures": {
+      "at": "2026-12-31T16:10:55Z",
+      "sha": "68f3e1f"
     }
   },
   "followupAssets": {},
@@ -485,6 +489,7 @@
     "86": "/lunar-eclipses-1808-001",
     "87": "/asjp-word-lists-001",
     "88": "/bamboo-annals-double-dawn-001",
-    "90": "/lunar-eclipses-1808-001"
+    "90": "/lunar-eclipses-1808-001",
+    "91": "/greenwich-sunspot-tables-001#followup-printed-disk-measures"
   }
 }
